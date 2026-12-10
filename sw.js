@@ -1,5 +1,5 @@
 /* DENIS Producer Card service worker: app works offline after the first visit. */
-const VERSION = "v3.0.1";
+const VERSION = "v3.0.2";
 const SHELL = `denis-card-shell-${VERSION}`;
 const RUNTIME = "denis-card-runtime";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png",
