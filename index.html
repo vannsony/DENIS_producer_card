@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DENIS Producer Identity Card</title>
+<meta name="theme-color" content="#2567CF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Producer Card">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: left register of producers, right = identity card (hero + colour-coded section tabs). Each section owns one hue. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --surface2:#F7F9FC; --ink:#152033; --muted:#5D6B82; --line:#DCE2EC;
+  --accent:#2567CF; --accent-ink:#FFFFFF;
+  --c-general:#2567CF; --c-fleet:#0B8A8F; --c-contacts:#7A4FD0; --c-processing:#D46A12; --c-qc:#2E8B57; --c-audits:#C2364A; --c-overview:#152033; --c-logistics:#B8407C;
+  --ok:#1F8A4C; --ok-bg:#E3F4EA; --warn:#B7790B; --warn-bg:#FCF1D9; --bad:#C62E3A; --bad-bg:#FBE4E6; --na:#7C879A; --na-bg:#ECEFF4;
+  --display:"Jost","Futura","Century Gothic",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --r:10px; --shadow:0 1px 2px rgba(21,32,51,.06),0 4px 14px rgba(21,32,51,.05);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1420; --surface:#161E2D; --surface2:#1B2537; --ink:#E6ECF5; --muted:#9AA7BC; --line:#2A3650;
+  --accent:#5B93F0; --c-general:#5B93F0; --c-fleet:#2BB5B9; --c-contacts:#A283EC; --c-processing:#F08A3A; --c-qc:#4DBB7E; --c-audits:#EE6476; --c-overview:#E6ECF5; --c-logistics:#E07AAE;
+  --ok:#4DC27F; --ok-bg:#163526; --warn:#E3A93A; --warn-bg:#3A2E12; --bad:#F06571; --bad-bg:#3E1A20; --na:#8A96AA; --na-bg:#232D40;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E1420; --surface:#161E2D; --surface2:#1B2537; --ink:#E6ECF5; --muted:#9AA7BC; --line:#2A3650;
+  --accent:#5B93F0; --c-general:#5B93F0; --c-fleet:#2BB5B9; --c-contacts:#A283EC; --c-processing:#F08A3A; --c-qc:#4DBB7E; --c-audits:#EE6476; --c-overview:#E6ECF5; --c-logistics:#E07AAE;
+  --ok:#4DC27F; --ok-bg:#163526; --warn:#E3A93A; --warn-bg:#3A2E12; --bad:#F06571; --bad-bg:#3E1A20; --na:#8A96AA; --na-bg:#232D40;
+  --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+small{color:var(--muted);font-size:12px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{display:flex;flex-direction:column;align-items:center;line-height:1;color:var(--c-general);text-decoration:none}
+.logo b{font:600 26px/1 var(--display);letter-spacing:.12em}
+.logo span{font:500 7.5px/1 var(--display);letter-spacing:.32em;margin-top:4px}
+.top h1{font-size:17px;font-weight:500;color:var(--muted);border-left:1px solid var(--line);padding-left:16px}
+.top .sp{flex:1}
+.sync{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--na)}
+.sync.ok i{background:var(--ok)} .sync.busy i{background:var(--warn)} .sync.err i{background:var(--bad)}
+.btn{text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:13px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+
+/* shell */
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100% - 60px)}
+aside{border-right:1px solid var(--line);background:var(--surface);padding:14px;display:flex;flex-direction:column;gap:10px;position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto}
+aside input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}
+.plist{display:flex;flex-direction:column;gap:4px}
+.pitem{display:grid;grid-template-columns:4px 1fr;gap:10px;padding:9px 10px 9px 0;border-radius:8px;cursor:pointer;border:1px solid transparent;text-align:left;background:none;width:100%}
+.pitem:hover{background:var(--surface2)}
+.pitem.on{background:var(--surface2);border-color:var(--line)}
+.pitem .bar{border-radius:3px}
+.pitem b{display:block;font-weight:600;font-size:13px;line-height:1.25}
+.pitem small{display:block}
+main{padding:20px 24px 60px;min-width:0;display:flex;flex-direction:column;gap:16px}
+
+/* hero */
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;border-top:4px solid var(--c-general)}
+.hero h2{font-size:26px;font-weight:600}
+.hero .sub{color:var(--muted);margin-top:2px}
+.hero .ids{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px}
+.idk{display:flex;flex-direction:column}
+.idk small{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
+.idk span{font-family:var(--mono);font-weight:500}
+.hero .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.comp{display:grid;grid-template-columns:repeat(4,minmax(96px,1fr));gap:8px 14px;align-content:start;min-width:300px}
+.comp a{text-decoration:none;color:inherit;display:block}
+.comp .lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.meter{height:6px;background:var(--na-bg);border-radius:4px;overflow:hidden;margin-top:3px}
+.meter i{display:block;height:100%;border-radius:4px}
+
+/* chips */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--na-bg);color:var(--na);white-space:nowrap;border:1px solid transparent}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.nodot::before{display:none}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.tag{background:var(--surface2);color:var(--ink);border-color:var(--line)} .pill.tag::before{background:var(--sec,var(--accent))}
+.stars{display:inline-flex;gap:1px;font-size:15px;line-height:1}
+.stars button{background:none;border:none;padding:0 1px;cursor:pointer;color:var(--line)}
+.stars .on{color:var(--sc)}
+.stars.ro{font-size:13px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{border:none;background:none;padding:9px 14px 10px;cursor:pointer;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:7px}
+.tab .dot{width:9px;height:9px;border-radius:3px;background:var(--sec)}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--sec)}
+.tab .n{font-size:11px;color:var(--muted);font-family:var(--mono)}
+
+/* panels & groups */
+.panel{display:flex;flex-direction:column;gap:16px}
+.grp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);border-left:4px solid var(--sec)}
+.grp>summary{display:flex;align-items:center;gap:10px;padding:11px 14px 11px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;cursor:pointer;list-style:none;user-select:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp:not([open])>summary{border-bottom:none}
+.grp>summary h3{font-size:15.5px;font-weight:600}
+.grp>summary .sp{flex:1}
+.grp>summary .chev{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.grp>summary .chev::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.grp:not([open])>summary .chev::before{transform:rotate(-45deg)}
+.grp>summary:hover .chev{background:var(--surface2)}
+.grp>.bd{padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 14px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld.w2{grid-column:span 2} .fld.wf{grid-column:1/-1}
+.fld label{font-size:12px;font-weight:500;color:var(--muted)}
+.fld label .u{font-weight:400;opacity:.8}
+.fld input,.fld select,.fld textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface2);min-width:0}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--sec,var(--accent));outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sec,var(--accent)) 18%,transparent);background:var(--surface)}
+.fld textarea{min-height:64px;resize:vertical}
+.inu{display:flex;align-items:stretch}
+.inu input{border-top-right-radius:0;border-bottom-right-radius:0}
+.inu span{padding:0 8px;display:flex;align-items:center;border:1px solid var(--line);border-left:none;border-radius:0 7px 7px 0;font-size:12px;color:var(--muted);background:var(--surface);white-space:nowrap}
+.calc{padding:7px 9px;border:1px dashed var(--line);border-radius:7px;font-family:var(--mono);font-weight:500;color:var(--sec,var(--ink))}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.chip.on{background:color-mix(in srgb,var(--sec,var(--accent)) 14%,var(--surface));border-color:var(--sec,var(--accent));color:var(--ink);font-weight:500}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:none;background:var(--surface2);padding:6px 10px;cursor:pointer;font-size:12.5px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button.on.y{background:var(--ok-bg);color:var(--ok);font-weight:600}
+.seg button.on.n{background:var(--bad-bg);color:var(--bad);font-weight:600}
+.seg button.on.p{background:var(--warn-bg);color:var(--warn);font-weight:600}
+.seg button.on.x{background:var(--na-bg);color:var(--ink);font-weight:600}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.months button{border:1px solid var(--line);background:var(--surface2);border-radius:5px;padding:6px 0;font-size:11px;cursor:pointer}
+.months button.l1{background:color-mix(in srgb,var(--c-fleet) 25%,var(--surface));border-color:color-mix(in srgb,var(--c-fleet) 45%,var(--line))}
+.months button.l2{background:var(--c-fleet);border-color:var(--c-fleet);color:#fff;font-weight:600}
+
+/* list items */
+.items{display:flex;flex-direction:column;gap:10px}
+details.item{border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+details.item>summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.item>summary::-webkit-details-marker{display:none}
+details.item>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.item[open]>summary::before{transform:rotate(90deg)}
+details.item[open]>summary{border-bottom:1px solid var(--line);background:var(--surface2);border-radius:9px 9px 0 0}
+details.item .ttl{font-weight:600}
+details.item .sp{flex:1}
+details.item .body{padding:12px;display:flex;flex-direction:column;gap:14px}
+.sub-h{font:600 12px/1 var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--sec);margin:2px 0 -4px}
+.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:9px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+
+/* tables */
+.tbl-wrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;font-weight:600;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t td input,table.t td select{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);min-width:90px}
+table.t tr.cat td{background:var(--surface2);font-weight:600;font-size:12px;color:var(--sec);text-transform:uppercase;letter-spacing:.06em}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;border-top:3px solid var(--sec);box-shadow:var(--shadow)}
+.kpi small{text-transform:uppercase;letter-spacing:.07em;font-size:10.5px;display:block}
+.kpi b{font:600 24px/1.15 var(--display);display:block;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+
+/* flow */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:4px}
+.fstep{min-width:112px;flex:1;background:var(--surface2);border:1px solid var(--line);border-top:4px solid var(--fc);border-radius:8px;padding:8px 10px;position:relative}
+.fstep small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.fstep b{display:block;font:600 17px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.fstep em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.fstep.bott{background:var(--bad-bg);border-color:var(--bad)}
+.farrow{display:flex;align-items:center;padding:0 3px;color:var(--muted)}
+.chart svg{width:100%;max-width:880px;height:auto;display:block}
+.chart{overflow-x:auto}
+@media (max-width:700px){.chart svg{min-width:560px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* logistics chain */
+.chain{display:flex;align-items:stretch;overflow-x:auto;padding:4px 0 6px}
+.cnode{min-width:130px;max-width:190px;flex:none;background:var(--surface2);border:1px solid var(--line);border-top:4px solid var(--nc);border-radius:9px;padding:8px 10px}
+.cnode small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.cnode b{display:block;font-size:13.5px;line-height:1.25;margin-top:2px}
+.cnode em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.clink{flex:1;min-width:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6px;text-align:center;font-size:11.5px;color:var(--muted)}
+.clink b{font:600 13px var(--mono);color:var(--ink)}
+.clink .ln{width:100%;height:0;border-top:2px dashed var(--lc);position:relative;margin:5px 0}
+.clink .ln::after{content:"";position:absolute;right:-1px;top:-6px;border:5px solid transparent;border-left:8px solid var(--lc)}
+.clink.miss .ln{border-top-style:dotted;opacity:.5}
+tr.pref td{background:color-mix(in srgb,var(--sec) 7%,transparent)}
+/* photos, mdet, menus, drawer */
+.photos{display:flex;flex-wrap:wrap;gap:8px}
+.ph{width:92px;height:70px;border-radius:8px;border:1px solid var(--line);padding:0;overflow:hidden;position:relative;background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .hd{position:absolute;top:3px;right:3px;font:600 9px/1 var(--mono);background:var(--ink);color:var(--bg);padding:2px 4px;border-radius:3px}
+.ph.add{border-style:dashed;color:var(--sec,var(--accent));font-size:12.5px;font-weight:600}
+.ph.add:hover{border-color:var(--sec,var(--accent));background:color-mix(in srgb,var(--sec,var(--accent)) 8%,var(--surface))}
+.items.mdet{margin-top:10px}
+.mini-m{display:inline-grid;grid-template-columns:repeat(12,9px);gap:2px;vertical-align:middle}
+.mini-m i{height:10px;border-radius:2px;background:var(--na-bg)}
+.mini-m i.l1{background:color-mix(in srgb,var(--c-fleet) 35%,var(--surface))}
+.mini-m i.l2{background:var(--c-fleet)}
+.lb .lbbox{background:var(--surface);border-radius:12px;padding:14px;max-width:min(920px,96vw);width:100%;display:flex;flex-direction:column;gap:10px;max-height:94vh;overflow:auto}
+.lb img{max-width:100%;max-height:62vh;object-fit:contain;border-radius:8px;background:#000;align-self:center}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:38px;height:38px;display:none;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex:none}
+.more{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);min-width:250px;padding:6px;z-index:40;display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.menu button{border:none;background:none;text-align:left;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:13.5px}
+.menu button:hover{background:var(--surface2)}
+.menu button.danger{color:var(--bad)}
+.menu hr{border:none;border-top:1px solid var(--line);margin:4px 2px}
+.scrim{display:none}
+.tabs{position:sticky;top:var(--topH,57px);z-index:12;background:var(--bg);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:4px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;flex:none}
+.tab .sh{display:none}
+/* registers & tree */
+.regs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.regs button{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:7px 8px;font-size:12.5px;font-weight:500;cursor:pointer;display:flex;justify-content:space-between;gap:4px}
+.regs button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.regs .n{font-family:var(--mono);font-size:11px;opacity:.8}
+.tree{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface2);max-height:640px}
+.tree svg{display:block}
+.tree [data-goto]:hover rect{stroke:var(--accent)}
+/* map card */
+.mapcard{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface2)}
+.mapcard svg{width:180px;height:90px;border-radius:6px;background:color-mix(in srgb,var(--c-general) 8%,var(--surface))}
+
+/* org chart */
+.org{overflow-x:auto;padding:6px 0 10px}
+.org ul{padding-top:18px;position:relative;display:flex;justify-content:center;margin:0;padding-left:0}
+.org>ul{padding-top:0}
+.org li{list-style:none;position:relative;padding:18px 6px 0;display:flex;flex-direction:column;align-items:center}
+.org li::before,.org li::after{content:"";position:absolute;top:0;right:50%;border-top:1.5px solid var(--line);width:50%;height:18px}
+.org li::after{right:auto;left:50%;border-left:1.5px solid var(--line)}
+.org li:only-child::before,.org li:only-child::after{display:none}
+.org li:only-child{padding-top:0}
+.org li:first-child::before,.org li:last-child::after{border:0 none}
+.org li:last-child::before{border-right:1.5px solid var(--line);border-radius:0 6px 0 0}
+.org li:first-child::after{border-radius:6px 0 0 0}
+.org ul ul::before{content:"";position:absolute;top:0;left:50%;border-left:1.5px solid var(--line);height:18px}
+.onode{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--dc);border-radius:9px;padding:8px 10px;width:170px;text-align:center;box-shadow:var(--shadow);cursor:pointer}
+.onode:hover{border-color:var(--c-contacts)}
+.onode b{display:block;font-size:13px;margin-top:4px}
+.onode small{display:block;line-height:1.3}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font:600 15px var(--display);color:#fff;background:var(--dc,var(--c-contacts));flex:none}
+.av.sm{width:30px;height:30px;font-size:12px}
+.photo-in{display:flex;align-items:center;gap:10px}
+
+/* lot decode */
+.lot{display:flex;flex-wrap:wrap;gap:3px;font:500 22px/1 var(--mono);margin:6px 0 10px}
+.lot span{padding:8px 8px 6px;border-radius:6px;border-bottom:4px solid var(--lc);background:color-mix(in srgb,var(--lc) 14%,var(--surface))}
+.lotleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px}
+.lotleg i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--lc);margin-right:6px}
+
+.banner{padding:10px 14px;border-radius:9px;background:var(--warn-bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(10,15,25,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal>div{background:var(--surface);border-radius:12px;padding:18px;max-width:460px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px;z-index:60}
+.welcome{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:640px}
+.welcome h2{font-size:22px;margin-bottom:8px}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .icon-btn{display:inline-flex}
+  aside{position:fixed;top:0;left:0;bottom:0;height:100%;width:min(330px,86vw);z-index:60;transform:translateX(-105%);transition:transform .2s ease;box-shadow:0 0 40px rgba(0,0,0,.25);border-right:1px solid var(--line)}
+  body.drawer aside{transform:none}
+  body.drawer .scrim{display:block;position:fixed;inset:0;background:rgba(10,15,25,.45);z-index:55}
+  .hero{grid-template-columns:1fr;padding:14px}
+  .comp{min-width:0}
+  .two{grid-template-columns:1fr}
+  main{padding:12px 12px 60px;gap:12px}
+  .top{padding:8px 10px;gap:8px}
+  .top h1{display:none}
+  .sync span{display:none}
+  #bNew .lbl,#bMore .lbl{display:none}
+}
+@media (max-width:700px){
+  .comp{display:none}
+  .hero h2{font-size:20px}
+  .hero .ids{gap:6px 14px}
+  .tab .lg{display:none}.tab .sh{display:inline}
+  .tab{padding:8px 10px 9px;font-size:13px}
+  .grp>.bd{padding:12px}
+  .grp>summary{padding:10px 10px 10px 12px}
+  .grp>summary h3{font-size:14.5px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi b{font-size:19px}
+  .fld input,.fld select,.fld textarea,table.t td input,table.t td select{font-size:16px}
+  .logo b{font-size:21px}.logo span{font-size:6px}
+}
+@media (min-width:701px){.overall{display:none}}
+@media (max-width:480px){ .fld.w2{grid-column:1/-1} .mapcard{grid-template-columns:1fr} .ph{width:76px;height:58px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="icon-btn" id="bMenu" type="button" aria-label="Open the list of producers and registers">☰</button>
+  <div class="logo" aria-label="Maison Denis"><b>ĐENIS</b><span>MAISON FONDÉE EN 1862</span></div>
+  <h1>Producer Identity Card</h1>
+  <div class="sp"></div>
+  <div class="sync" id="sync"><i></i><span>Connecting…</span></div>
+  <button class="btn pri" id="bNew" type="button"><span>+</span><span class="lbl"> New producer</span></button>
+  <div class="more"><button class="btn" id="bMore" type="button" aria-haspopup="true" aria-expanded="false">⋯<span class="lbl"> More</span></button>
+    <div class="menu" id="moreMenu" role="menu" hidden>
+      <button type="button" role="menuitem" data-m="pdf">Export PDF (data embedded)</button>
+      <button type="button" role="menuitem" id="bExport" hidden>Download JSON (all registers)</button>
+      <button type="button" role="menuitem" id="bCopy">Copy JSON</button>
+      <button type="button" role="menuitem" id="bImport">Import JSON or PDF…</button>
+      <hr>
+      <button type="button" role="menuitem" data-dupp="1">Duplicate this producer</button>
+      <button type="button" role="menuitem" data-delp="1" class="danger">Delete this producer</button>
+      <hr>
+      <button type="button" role="menuitem" data-m="expand">Expand all sections</button>
+      <button type="button" role="menuitem" data-m="collapse">Collapse all sections</button>
+      <hr>
+      <small id="verInfo" style="padding:4px 10px 6px;color:var(--muted)"></small>
+    </div>
+  </div>
+  <input type="file" id="fImport" accept=".json,.pdf,application/json,application/pdf" hidden>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="shell">
+  <aside>
+    <div class="regs" id="regs" role="tablist" aria-label="Registers"></div>
+    <input type="search" id="q" placeholder="Search name, code, country, EU no." aria-label="Search producers">
+    <div class="chips" id="stFilter"></div>
+    <div class="plist" id="plist"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<datalist id="dl-country"></datalist><datalist id="dl-cert"></datalist><datalist id="dl-gear"></datalist><datalist id="dl-refr"></datalist>
+<datalist id="dl-cut"></datalist><datalist id="dl-packfmt"></datalist><datalist id="dl-packtype"></datalist><datalist id="dl-audit"></datalist><datalist id="dl-flag"></datalist><datalist id="dl-species"></datalist>
+
+<script>
+"use strict";
+/* ---------- reference lists ---------- */
+const L = {
+  country:["Morocco","Mauritania","Senegal","Gambia","Guinea-Bissau","Namibia","South Africa","Angola","Portugal","Spain","France","Netherlands","Ireland","United Kingdom","Norway","Iceland","Faroe Islands","Denmark","Russia","Ukraine","Turkey","Croatia","Chile","Peru","Ecuador","Mexico","USA","Canada","Argentina","China","Japan","South Korea","Taiwan","Vietnam","Thailand","Malaysia","Indonesia","Philippines","India","Oman","Pakistan","Sri Lanka","New Zealand","Australia"],
+  cert:["MSC Chain of Custody","MSC Fishery certification","ASC","BRCGS Food Safety","IFS Food","FSSC 22000","ISO 22000","ISO 9001","HACCP certificate","Halal","Kosher","MarinTrust","Friend of the Sea","BAP","SMETA / Sedex","amfori BSCI","EU IUU registration"],
+  gear:["Purse seine","Purse seine with lights (lamparo)","Pelagic (midwater) trawl","Pair trawl","Bottom trawl","Lift net / stick-held dip net","Encircling gillnet","Drift gillnet","Beach seine","Hand line / jigging","Longline","Carrier / transshipment (no gear)"],
+  refr:["NH3 (ammonia, R717)","CO2 (R744)","NH3/CO2 cascade","R404A","R507A","R448A","R449A","R22","R134a","Glycol (secondary)","Brine (secondary)"],
+  cut:["Gutting machine (no cut)","Combined head-cut + gut machine","Head cutter","HG machine (head & gut)","HGT machine","Band saw","Butterfly machine","Filleting machine","Nobbing machine","Splitting machine","Manual cutting table"],
+  packfmt:["10 kg block (plate frozen)","20 kg block","25 kg block","IQF bulk carton 10 kg","IQF bulk carton 20 kg","Interleaved","Retail tray","Vacuum pack","Poly bag in master carton"],
+  packtype:["Wax carton with poly liner","Master carton","Poly bag","Plastic tray","Aluminium tray / frame","Plastic crate","Pallet bin"],
+  audit:["DENIS supplier audit","Competent authority (official control)","EU DG SANTE audit","Customer audit","BRCGS","IFS","MSC CoC","Social audit (SMETA / BSCI)","Remote / document audit"],
+  species:["Sardine (Sardina pilchardus)","Round sardinella (Sardinella aurita)","Madeiran sardinella (Sardinella maderensis)","Atlantic mackerel (Scomber scombrus)","Atlantic chub mackerel (Scomber colias)","Chub mackerel (Scomber japonicus)","Indian mackerel (Rastrelliger kanagurta)","Horse mackerel (Trachurus trachurus)","Cunene horse mackerel (Trachurus trecae)","Jack mackerel (Trachurus murphyi)","Round scad (Decapterus spp.)","Sprat (Sprattus sprattus)","Atlantic herring (Clupea harengus)","European anchovy (Engraulis encrasicolus)","Japanese anchovy (Engraulis japonicus)","Pacific sardine (Sardinops sagax)","Bonga shad (Ethmalosa fimbriata)","Pacific saury (Cololabis saira)","Capelin (Mallotus villosus)","Blue whiting (Micromesistius poutassou)"],
+  flag:["Morocco","Mauritania","Senegal","Spain","Portugal","France","Netherlands","Ireland","Norway","Russia","China","Belize","Panama","Liberia","Comoros","Vanuatu"]
+};
+for (const k in L) { const d=document.getElementById("dl-"+k); if(d) d.innerHTML=L[k].map(v=>`<option value="${v}">`).join(""); }
+
+const STATUS = {"Prospect":"","Under evaluation":"warn","Approved":"ok","Conditional":"warn","Suspended":"bad","Blacklisted":"bad"};
+const SEC = {overview:"--c-overview",general:"--c-general",fleet:"--c-fleet",logistics:"--c-logistics",contacts:"--c-contacts",processing:"--c-processing",qc:"--c-qc",audits:"--c-audits"};
+const TABNAMES = [["overview","Overview"],["general","1 · General"],["fleet","2 · Supply units"],["logistics","3 · Logistics"],["contacts","4 · Contacts"],["processing","5 · Processing"],["qc","6 · QC documentation"],["audits","7 · Audits"]];
+const MONTHS = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+const PHOTOS={k:"photos",l:"Photos",t:"photos",w:"wf"};
+const FAO = ["21 Atlantic, Northwest","27 Atlantic, Northeast","31 Atlantic, Western Central","34 Atlantic, Eastern Central","37 Mediterranean & Black Sea","41 Atlantic, Southwest","47 Atlantic, Southeast","51 Indian Ocean, Western","57 Indian Ocean, Eastern","61 Pacific, Northwest","67 Pacific, Northeast","71 Pacific, Western Central","77 Pacific, Eastern Central","81 Pacific, Southwest","87 Pacific, Southeast","48/58/88 Antarctic"];
+const DEPTS = {"Management":"#2567CF","Sales / Commercial":"#7A4FD0","QA / QC":"#2E8B57","Production":"#D46A12","Logistics / Shipping":"#0B8A8F","Fleet / Fishing":"#1D6F9E","Finance / Admin":"#7C879A","Other":"#9A6B3C"};
+
+/* ---------- schema: General ---------- */
+const G_ID = [
+  {k:"legalName",l:"Registered (legal) name",w:"w2"},
+  {k:"tradeName",l:"Trade name / brand"},
+  {k:"denisCode",l:"DENIS producer code",h:"Same code as the producer code database"},
+  {k:"status",l:"Relationship status",t:"sel",o:Object.keys(STATUS)},
+  {k:"trust",l:"Overall trust",t:"stars"},
+  {k:"formerNames",l:"Former names / previous legal entities",t:"ta",w:"w2",h:"One per line: name — years (e.g. Pesqueras Sur SARL — 1998–2011)"},
+  {k:"parent",l:"Group / parent company"},
+  {k:"regNo",l:"Company registration no."},
+  {k:"taxId",l:"Tax ID / VAT"},
+  {k:"founded",l:"Year founded (first entity)",t:"num"},
+  {k:"_years",l:"Years in existence",t:"calc",f:p=>p.general.founded?(new Date().getFullYear()-p.general.founded)+" years":"—"},
+  {k:"employeesPerm",l:"Employees, permanent",t:"num"},
+  {k:"employeesSeason",l:"Employees, seasonal (peak)",t:"num"},
+  {k:"website",l:"Website",t:"url"},
+  {k:"languages",l:"Working languages",t:"tags"},
+  {k:"relationSince",l:"Working with DENIS since",t:"num"},
+  {k:"trustNote",l:"Trust note / risk comment",t:"ta",w:"wf"}
+];
+const G_APP = [
+  {k:"euApproval",l:"EU approval number",h:"As listed on the EU TRACES establishment list"},
+  {k:"euStatus",l:"EU list status",t:"sel",o:["Listed (active)","Pending listing","Delisted","Not EU approved"]},
+  {k:"euSection",l:"EU section / activities",h:"e.g. Section VIII · PP, FV, ZV, CS"},
+  {k:"authority",l:"Competent authority",h:"e.g. ONSSA (Morocco), ONISPA (Mauritania)"},
+  {k:"nationalApproval",l:"National approval number"},
+  {k:"nationalExpiry",l:"National approval expiry",t:"date"},
+  {k:"gacc",l:"China GACC registration no."},
+  {k:"fda",l:"US FDA FFR no."},
+  {k:"otherApprovals",l:"Other market approvals",t:"ta",w:"w2",h:"Japan, Korea, Russia, EAEU, GCC…"}
+];
+const EST_TYPES = ["Land-based processing plant","Freezer vessel with fishing capability (catcher-freezer)","Freezer vessel without fishing (receives from catchers)","Factory vessel (processing on board)","Cold store only","Reefer carrier / transshipment","Trader / intermediary","Cannery"];
+const G_EST = [
+  {k:"estType",l:"Establishment type (select all that apply)",t:"multi",o:EST_TYPES,w:"wf"},
+  {k:"ownUnit",l:"Producer is this vessel",t:"uref",w:"w2",h:"Factory or freezer vessels: pick it from the Supply units register"},
+  {k:"estNotes",l:"Comments on set-up",t:"ta",w:"wf"}
+];
+const G_LOC = [
+  {k:"address",l:"Plant address",t:"ta",w:"w2"},
+  {k:"city",l:"City / town"},
+  {k:"region",l:"Region / province"},
+  {k:"country",l:"Country",t:"dl",dl:"country"},
+  {k:"mapsUrl",l:"Google Maps link or coordinates",t:"coord",w:"w2",h:"Paste a full link, or coordinates like 23.7136, -15.9355 or 23°42'49\"N 15°56'08\"W"},
+  {k:"lat",l:"Latitude",t:"num",u:"° N+"},
+  {k:"lng",l:"Longitude",t:"num",u:"° E+"}
+];
+const PROD_FORMS=["Whole round","HG","HGT","Butterfly","Fillet","Flaps","Steaks / chunks","Canning grade","Bait grade","Fishmeal grade"];
+const PROD_F=[
+  {k:"species",l:"Species",t:"dl",dl:"species",w:"w2",h:"Common + latin name"},
+  {k:"form",l:"Product form",t:"multi",o:PROD_FORMS,w:"wf"},
+  {k:"sizes",l:"Sizes / grades",w:"w2",h:"e.g. 16–20 / 20–25 pcs/kg, or 80–120 g"},
+  {k:"fat",l:"Fat content / condition",h:"e.g. 8–14 % Sep–Dec"},
+  {k:"preservation",l:"Preservation",t:"sel",o:["Frozen (plate)","Frozen (blast)","Frozen (IQF)","Frozen at sea","Chilled","Brined / salted"]},
+  {k:"packing",l:"Packing format",t:"dl",dl:"packfmt"},
+  {k:"volume",l:"Volume available",t:"num",u:"mt/yr"},
+  {k:"msc",l:"MSC / eco-certified",t:"yn"},
+  {k:"season",l:"Season for this product",t:"months",w:"wf"},
+  {k:"quality",l:"Quality notes (histamine, parasites, damage, glazing…)",t:"ta",w:"wf"},PHOTOS];
+const G_VOL=[{k:"annualVolume",l:"Total annual production",t:"num",u:"mt/yr"},{k:"exportMarkets",l:"Export markets",t:"tags",w:"w2"},{k:"season",l:"Overall fishing season",t:"months",w:"wf"}];
+const G_OTHER=[{k:"otherProducts",l:"Other products (not of interest)",t:"ta",w:"wf",h:"One per line: species — form — remarks"}];
+const G_PHOTO=[{k:"photos",l:"Site & facility photos",t:"photos",w:"wf"}];
+/* ---------- schema: Logistics legs (producer-specific use of a shared route) ---------- */
+const EDGE_MODES=["Sea · fishing vessel (own trip)","Road · insulated truck + ice","Road · refrigerated truck","Road · tank truck (RSW / CSW)","Road · tipper with bins","Road · reefer container on chassis","Rail · reefer container","Sea · collector / carrier boat","Sea · transshipment at sea","Sea · reefer vessel","Sea · container ship","River · barge","On site · pump / conveyor"];
+const mclass=m=>(m||"").split(" · ")[0].toLowerCase();
+const E_TOP=[{k:"from",l:"From",t:"node"},{k:"to",l:"To",t:"node"},{k:"mode",l:"Mode",t:"sel",o:EDGE_MODES},{k:"preferred",l:"Preferred",t:"yn"}];
+const E_UP=[...E_TOP,
+  {k:"vehicles",l:"Vehicles / boats available",t:"num"},
+  {k:"capVehicle",l:"Load per vehicle",t:"num",u:"mt"},
+  {k:"tripsDay",l:"Trips per vehicle",t:"num",u:"/day"},
+  {k:"_cap",l:"Leg capacity",t:"calc",f:(p,o)=>o&&num(o.vehicles)*num(o.capVehicle)*num(o.tripsDay)?fmt(num(o.vehicles)*num(o.capVehicle)*num(o.tripsDay),0)+" mt/day":"—"},
+  {k:"waitH",l:"Waiting / unloading queue",t:"num",u:"h"},
+  {k:"cooling",l:"Cooling during transport",t:"multi",o:["Flake ice","Slurry ice","RSW / CSW tank","Refrigerated body","Insulated, no cooling","No protection"],w:"wf"},
+  {k:"tempArrive",l:"Fish temperature on arrival",t:"num",u:"°C"},
+  {k:"cost",l:"Cost",t:"num",u:"¤/mt"},
+  {k:"months",l:"Months usable",t:"months",w:"wf"},
+  {k:"risk",l:"Reliability",t:"stars"},
+  {k:"note",l:"Comments",t:"ta",w:"wf"},PHOTOS];
+const E_DOWN=[...E_TOP,
+  {k:"stuffing",l:"Where containers are stuffed",t:"sel",o:["At plant (reefer on chassis)","At port CFS (reefer truck to port)","At cold store near port","Conventional reefer vessel (no container)","Transshipment at sea"]},
+  {k:"customsH",l:"Customs, inspection & gate-in",t:"num",u:"h"},
+  {k:"fclDay",l:"Leg capacity",t:"num",u:"FCL/day"},
+  {k:"freq",l:"Sailings",t:"num",u:"/week"},
+  {k:"lines",l:"Shipping lines / operators",t:"tags",w:"w2"},
+  {k:"cost",l:"Cost",t:"num",u:"¤/FCL"},
+  {k:"months",l:"Months usable",t:"months",w:"wf"},
+  {k:"risk",l:"Reliability",t:"stars"},
+  {k:"note",l:"Comments",t:"ta",w:"wf"},PHOTOS];
+const LG_GEN=[{k:"currency",l:"Currency for costs",t:"sel",o:["USD","EUR","MYR","MAD","MRU","CNY"]},{k:"notes",l:"General logistics notes",t:"ta",w:"wf"}];
+const LG_DGEN=[{k:"plugs",l:"Reefer plug points at plant",t:"num"},{k:"incoterms",l:"Usual Incoterms",t:"multi",o:["EXW","FCA","FOB","CFR","CIF","CPT","CIP","DAP"],w:"w2"}];
+/* ---------- Places register ---------- */
+const PLACE_TYPES={"Fishing ground / zone":"#0B8A8F","Fixed-gear site":"#9A6B3C","At-sea transshipment point":"#1D6F9E","Landing port":"#2567CF","Beach landing site":"#3E9AA0","Fish market / auction":"#7A4FD0","Processing plant":"#D46A12","Cold store":"#4A7FB0","Export port":"#1F4FA8","Transshipment hub":"#7C879A","Destination port":"#7A4FD0","Cannery":"#C2364A"};
+const PL_F=[
+  {k:"name",l:"Place name",w:"w2"},
+  {k:"type",l:"Place type",t:"sel",o:Object.keys(PLACE_TYPES)},
+  {k:"country",l:"Country",t:"dl",dl:"country"},
+  {k:"region",l:"Region / province"},
+  {k:"locode",l:"UN/LOCODE",m:1,h:"Ports, e.g. MAAGA"},
+  {k:"mapsUrl",l:"Google Maps link or coordinates",t:"coord",w:"w2",h:"Paste a full link, or coordinates like 23.7136, -15.9355"},
+  {k:"lat",l:"Latitude",t:"num",u:"°"},
+  {k:"lng",l:"Longitude",t:"num",u:"°"},
+  {k:"plugs",l:"Reefer plugs",t:"num"},
+  {k:"facilities",l:"Facilities (cranes, pumps, ice plant, cold store…)",t:"ta",w:"w2"},
+  {k:"note",l:"Comments",t:"ta",w:"w2"},PHOTOS];
+const CERT = [
+  {k:"name",l:"Certification",t:"dl",dl:"cert"},
+  {k:"certNo",l:"Certificate no."},
+  {k:"body",l:"Certification body"},
+  {k:"scope",l:"Scope / grade",w:"w2"},
+  {k:"issued",l:"Issued",t:"date"},
+  {k:"expiry",l:"Expiry",t:"date"},
+  {k:"note",l:"Comments",w:"w2"}
+];
+/* ---------- Supply units register (vessels, fixed gear, fleet groups) ---------- */
+const UT={
+  "Fishing vessel (catcher)":{col:"#0B8A8F",tags:["vessel","fish"]},
+  "Catcher-freezer / factory trawler":{col:"#D46A12",tags:["vessel","fish","proc"]},
+  "Factory / mother ship (no fishing)":{col:"#B8540F",tags:["vessel","proc","recv"]},
+  "Carrier / collector boat":{col:"#1D6F9E",tags:["vessel","recv"]},
+  "Fixed gear (set-net, trap, weir…)":{col:"#9A6B3C",tags:["fixed","fish"]},
+  "Artisanal fleet group (daily list)":{col:"#3E9AA0",tags:["group","fish"]}
+};
+const ut=u=>UT[(u||{}).type]||{col:"#7C879A",tags:[]};
+const has=(u,tag)=>ut(u).tags.includes(tag);
+const U_ID=[
+  {k:"identity",l:"Identification",t:"sel",o:["Named unit (registered)","Standard family (non-nominative)"],h:"Standard family = a typical kind of boat or gear with no registration, e.g. 'coastal purse seiner 18–24 m'"},
+  {k:"name",l:"Name (or family name)",w:"w2"},
+  {k:"type",l:"Unit type",t:"sel",o:Object.keys(UT)},
+  {k:"famCount",l:"Estimated number of units",t:"num",fam:1},
+  {k:"famSize",l:"Typical size range",w:"w2",h:"e.g. 18–24 m LOA, 80–150 GT",fam:1},
+  {k:"famExamples",l:"Example names (optional)",w:"w2",fam:1},
+  {k:"flag",l:"Flag / country",t:"dl",dl:"flag"},
+  {k:"imo",l:"IMO number",m:1,only:["vessel"],named:1},
+  {k:"mmsi",l:"MMSI (AIS)",m:1,only:["vessel"],named:1},
+  {k:"callSign",l:"Call sign",m:1,only:["vessel"],named:1},
+  {k:"cfr",l:"EU CFR number",m:1,only:["vessel"],named:1},
+  {k:"regNo",l:"National registration / permit no.",m:1,named:1},
+  {k:"euNo",l:"EU approval no.",m:1,only:["proc"],named:1},
+  {k:"home",l:"Home port / base",t:"pref"},
+  {k:"owner",l:"Owner / operator"},
+  {k:"history",l:"Former names, flags, owners",t:"ta",w:"wf",h:"One per line: name — flag — owner — years",named:1}];
+const U_TECH=[
+  {k:"gear",l:"Fishing gear",t:"dl",dl:"gear",only:["vessel","group"]},
+  {k:"lights",l:"Light fishing (lamps)",t:"yn",only:["vessel","group"]},
+  {k:"loa",l:"Length overall",t:"num",u:"m",only:["vessel"],named:1},
+  {k:"gt",l:"Gross tonnage",t:"num",u:"GT",only:["vessel"],named:1},
+  {k:"kw",l:"Main engine",t:"num",u:"kW",only:["vessel"],named:1},
+  {k:"built",l:"Year built",t:"num",only:["vessel"],named:1},
+  {k:"crew",l:"Crew",t:"num",only:["vessel"],named:1},
+  {k:"fgType",l:"Fixed gear type",t:"sel",o:["Set-net (fixed trap net)","Tuna trap / madrague","Fish weir / stake net","Beach seine","Lift net on platform (bagan)","Other fixed gear"],only:["fixed"]},
+  {k:"site",l:"Gear site",t:"pref",only:["fixed"]},
+  {k:"nets",l:"Number of nets / traps",t:"num",only:["fixed"]},
+  {k:"depth",l:"Depth",t:"num",u:"m",only:["fixed"]},
+  {k:"boats",l:"Number of boats",t:"num",only:["group"]},
+  {k:"boatType",l:"Typical boat",h:"e.g. wooden pirogue 12 m, 40 hp outboard",only:["group"]},
+  {k:"landingSite",l:"Landing site",t:"pref",only:["group"]},
+  {k:"coop",l:"Cooperative / association",only:["group"]},
+  {k:"listMethod",l:"How catches are identified",t:"sel",o:["Daily landing list","Landing declarations","Auction records","Logbooks"],only:["group"]}];
+const U_CAP=[
+  {k:"holdMt",l:"Fish hold capacity",t:"num",u:"mt",only:["vessel"]},
+  {k:"hatches",l:"Holds / hatches",t:"num",only:["vessel"]},
+  {k:"cooling",l:"Onboard cooling / preservation",t:"multi",o:["Ice (flake)","Ice (block)","Slurry ice","RSW","CSW","Plate freezer","Blast freezer","Brine freezing","Insulated, no refrigeration","None"],w:"wf",only:["vessel","group"]},
+  {k:"rswKw",l:"RSW / refrigeration power",t:"num",u:"kW",only:["vessel"]},
+  {k:"freezeMtDay",l:"Onboard freezing capacity",t:"num",u:"mt/24h",only:["proc"]},
+  {k:"procDesc",l:"Onboard processing (grading, formats, packing)",t:"ta",w:"w2",only:["proc"]},
+  {k:"carryMt",l:"Capacity to receive / carry",t:"num",u:"mt",only:["recv"]},
+  {k:"transship",l:"Authorised to transship at sea",t:"yn",only:["recv"]},
+  {k:"dailyMt",l:"Typical landing",t:"num",u:"mt/day",only:["fixed","group"]}];
+const U_LIC=[
+  {k:"licNo",l:"Licence / authorisation no.",m:1,named:1},
+  {k:"licIssuer",l:"Issued by",named:1},
+  {k:"licExpiry",l:"Expiry",t:"date",named:1},
+  {k:"licSpecies",l:"Licensed species / quota",w:"w2"},
+  {k:"fao",l:"FAO major areas",t:"multi",o:FAO,w:"wf"},
+  {k:"subArea",l:"FAO sub-area / division"},
+  {k:"ground",l:"Main fishing ground / zone",t:"pref",only:["fish"]},
+  {k:"localZone",l:"Local zone / EEZ",w:"w2"}];
+const U_EVAL=[{k:"trust",l:"Trust note",t:"stars"},{k:"note",l:"Comments",t:"ta",w:"wf"}];
+const U_PH=[PHOTOS];
+function isGen(u){return!!u&&/^Standard/.test(u.identity||"")}
+const visU=(defs,u)=>defs.filter(d=>(!d.only||(u&&u.type&&d.only.some(t=>has(u,t))))&&!(d.named&&isGen(u))&&!(d.fam&&!isGen(u)));
+/* supply link = how one unit supplies this producer */
+const SL_F=[
+  {k:"unit",l:"Supply unit",t:"uref",w:"w2"},
+  {k:"relation",l:"Relation",t:"sel",o:["Owned","Long-term contract","Spot / independent","Chartered"]},
+  {k:"since",l:"From",t:"date"},
+  {k:"until",l:"Until",t:"date"},
+  {k:"catchTrip",l:"Catch per trip landed here",t:"num",u:"mt",only:["vessel"]},
+  {k:"tripDays",l:"Trip duration",t:"num",u:"days",only:["vessel"]},
+  {k:"unitsCount",l:"Units of this family supplying",t:"num",fam:1},
+  {k:"dailyMt",l:"Typical supply (all units)",t:"num",u:"mt/day",h:"Overrides catch ÷ trip days"},
+  {k:"receivesFrom",l:"Receives fish from (transloaded)",t:"umulti",w:"wf",only:["recv"]},
+  {k:"months",l:"Months supplying this producer",t:"months",w:"wf"},
+  {k:"note",l:"Comments",t:"ta",w:"wf"}];
+
+/* ---------- schema: Contacts ---------- */
+const C_F = [
+  {k:"name",l:"Full name"},
+  {k:"title",l:"Function / title"},
+  {k:"dept",l:"Department",t:"sel",o:Object.keys(DEPTS)},
+  {k:"reportsTo",l:"Reports to",t:"ref"},
+  {k:"email",l:"Email",t:"email"},
+  {k:"phone",l:"Phone",h:"International format +212…"},
+  {k:"whatsapp",l:"WhatsApp",h:"International format"},
+  {k:"wechat",l:"WeChat ID"},
+  {k:"other",l:"Other (Line, Telegram, Zalo…)"},
+  {k:"languages",l:"Languages",t:"tags"},
+  {k:"primary",l:"Primary contact",t:"yn"},
+  {k:"decision",l:"Decision maker",t:"yn"},
+  {k:"trust",l:"Trust note",t:"stars"},
+  {k:"note",l:"Comments",t:"ta",w:"wf"}
+];
+/* ---------- schema: Processing ---------- */
+const P_GLOB = [
+  {k:"lineHours",l:"Line operating hours",t:"num",u:"h/day",h:"Used for unloading → packing, unless a stage sets its own"},
+  {k:"freezerHours",l:"Freezer operating hours",t:"num",u:"h/day"},
+  {k:"workDays",l:"Working days",t:"num",u:"days/yr"},
+  {k:"yieldPct",l:"Yield after cutting / gutting",t:"num",u:"%",h:"100 % for whole round. Packing, freezing and loading are converted to raw-material equivalent"},
+  {k:"fclMt",l:"Net load per 40' reefer",t:"num",u:"mt",h:"Default 27 mt"}
+];
+const UNL_M=["Fish pump (vacuum)","Fish pump (water / centrifugal)","Crane + brailer","Crane + boxes / bins","Conveyor","Manual (crates)","Truck tipping","Other"];
+const capPill=v=>v?`<span class="pill tag nodot mono">${fmt(v)} mt/h</span>`:"";
+const UNL_SUB=[
+  {k:"units",l:"Number of units",t:"num"},
+  {k:"rate",l:"Capacity per unit",t:"num",u:"mt/h"},
+  {k:"_t",l:"Method capacity",t:"calc",f:(p,o)=>o&&num(o.rate)?fmt((num(o.units)||1)*num(o.rate))+" mt/h":"—"},
+  {k:"brand",l:"Brand / model"},
+  {k:"reach",l:"Hose length / reach",t:"num",u:"m"},
+  {k:"water",l:"Water separation / ice use"},
+  {k:"note",l:"Comments",w:"w2"},PHOTOS];
+const P_UNL = [
+  {k:"methods",l:"Unloading methods",t:"mdet",o:UNL_M,sub:UNL_SUB,w:"wf",sumF:o=>capPill((num(o.units)||1)*num(o.rate))},
+  {k:"location",l:"Unloading location",t:"sel",o:["Own jetty / quay at plant","Public fishing port","Commercial port","Beach landing","At sea (transshipment)"]},
+  {k:"place",l:"Place name"},
+  {k:"distKm",l:"Distance to plant",t:"num",u:"km"},
+  {k:"hours",l:"Unloading hours",t:"num",u:"h/day"},
+  {k:"note",l:"Comments",w:"w2"}
+];
+const TRA_M=["Insulated truck + ice","Refrigerated truck","Tank truck (RSW / CSW)","Tipper truck with bins","Small van / pick-up","Pump pipeline","Boat / barge","Other"];
+const TRA_SUB=[
+  {k:"trucks",l:"Number of vehicles",t:"num"},
+  {k:"truckCap",l:"Load per vehicle",t:"num",u:"mt"},
+  {k:"roundTrip",l:"Round trip incl. loading",t:"num",u:"h"},
+  {k:"_r",l:"Mode capacity",t:"calc",f:(p,o)=>o&&num(o.trucks)*num(o.truckCap)&&num(o.roundTrip)?fmt(num(o.trucks)*num(o.truckCap)/num(o.roundTrip))+" mt/h":"—"},
+  {k:"owner",l:"Operated by",t:"sel",o:["Producer","Contracted haulier","Supplier / fishermen"]},
+  {k:"cooling",l:"Cooling",t:"multi",o:["Flake ice","Slurry ice","RSW / CSW tank","Refrigerated body","Insulated, no cooling","No protection"],w:"wf"},
+  {k:"note",l:"Comments",w:"w2"},PHOTOS];
+const P_TRA = [
+  {k:"onSite",l:"Plant is at the landing point (no transport)",t:"yn"},
+  {k:"modes",l:"Transport modes",t:"mdet",o:TRA_M,sub:TRA_SUB,w:"wf",sumF:o=>capPill(num(o.roundTrip)?num(o.trucks)*num(o.truckCap)/num(o.roundTrip):0)},
+  {k:"override",l:"Or: stated total capacity",t:"num",u:"mt/h",h:"Overrides the sum of the modes"},
+  {k:"hours",l:"Transport hours",t:"num",u:"h/day"},
+  {k:"note",l:"Comments",w:"w2"}
+];
+const P_HOLD = [
+  {k:"type",l:"Holding type",t:"sel",o:["Chill room (0–4 °C)","Totes / fish bins with ice","Slurry ice tank","RSW tank","CSW tank","Insulated silo / hopper","Ambient (no cooling)"]},
+  {k:"qty",l:"Quantity",t:"num",u:"units"},
+  {k:"cap",l:"Capacity per unit",t:"num",u:"mt"},
+  {k:"temp",l:"Temperature",t:"num",u:"°C"},
+  {k:"maxH",l:"Max holding time",t:"num",u:"h"},
+  {k:"note",l:"Comments",w:"w2"},PHOTOS
+];
+const GRAD_M=["Roller grader (diverging rollers)","Belt-roller grader","Weight grader (in-line scale)","Vision grader (camera)","Bar / vibration grader","Manual grading","Other"];
+const GRAD_SUB=[
+  {k:"units",l:"Number of graders",t:"num"},
+  {k:"capacity",l:"Capacity per grader",t:"num",u:"mt/h"},
+  {k:"grades",l:"Number of grades",t:"num"},
+  {k:"ranges",l:"Grade ranges",w:"w2",h:"e.g. 16–20 / 20–25 / 25–30 pcs/kg"},
+  {k:"accuracy",l:"Grading accuracy",h:"e.g. ±5 % out of grade"},
+  {k:"brand",l:"Brand / model"},
+  {k:"note",l:"Comments",w:"w2"},PHOTOS];
+const P_GRAD = [
+  {k:"enabled",l:"Grading on site",t:"yn"},
+  {k:"types",l:"Grading technologies",t:"mdet",o:GRAD_M,sub:GRAD_SUB,w:"wf",sumF:o=>capPill((num(o.units)||1)*num(o.capacity))},
+  {k:"note",l:"Comments",w:"w2"}
+];
+const P_MACH = [
+  {k:"type",l:"Machine / station type",t:"dl",dl:"cut"},
+  {k:"gutTech",l:"Gutting technology",t:"sel",o:["None (cutting only)","Mechanical (rotary knife / spoon)","Vacuum","Manual","Other"]},
+  {k:"brand",l:"Brand / model"},
+  {k:"qty",l:"Quantity",t:"num"},
+  {k:"cap",l:"Capacity per machine",t:"num",u:"mt/h"},
+  {k:"ppm",l:"Speed",t:"num",u:"pcs/min"},
+  {k:"sizes",l:"Cutting sizes available",t:"tags",w:"w2",h:"Comma-separated, e.g. HG 10–12 cm, 3 cuts, steaks 4 cm"},
+  {k:"fishSize",l:"Fish size accepted",h:"e.g. 12–22 cm"},
+  {k:"note",l:"Comments",w:"w2"},PHOTOS
+];
+const P_CUTG = [
+  {k:"enabled",l:"Cutting / gutting on site",t:"yn"},
+  {k:"share",l:"Share of volume cut / gutted",t:"num",u:"%",h:"Machines only see this share of the raw material"},
+  {k:"note",l:"Comments",w:"w2"}
+];
+const P_PACK = [
+  {k:"format",l:"Format",t:"dl",dl:"packfmt"},
+  {k:"packType",l:"Packing / tray type",t:"dl",dl:"packtype"},
+  {k:"unitKg",l:"Unit weight",t:"num",u:"kg"},
+  {k:"qty",l:"Lines / stations",t:"num"},
+  {k:"cap",l:"Capacity per line",t:"num",u:"mt/h"},
+  {k:"staff",l:"Operators per line",t:"num"},
+  {k:"tech",l:"Packing technology",t:"multi",o:["Manual","Semi-automatic (manual fill + check scale)","Weight batcher","Combination (multihead) weigher","Volumetric filler","Block-frame filling","Tray sealer","Vacuum packer","Strapping / palletising","Other"],w:"wf"},
+  {k:"note",l:"Comments",w:"w2"},PHOTOS
+];
+const FREEZE_TECH = ["Air blast tunnel","Air blast room (static)","Spiral freezer","IQF tunnel (belt)","IQF fluidised bed","Brine immersion","Horizontal plate freezer","Vertical plate freezer","Shelf plate freezer","Cryogenic (N2 / CO2)"];
+const P_FRZ = [
+  {k:"name",l:"Unit name / tag",h:"e.g. HPF-1"},
+  {k:"tech",l:"Technology",t:"sel",o:FREEZE_TECH},
+  {k:"mode",l:"Operation",t:"sel",o:["Batch (discontinuous)","Continuous"]},
+  {k:"qty",l:"Identical units",t:"num"},
+  {k:"batch",l:"Capacity per batch",t:"num",u:"mt",h:"Batch units"},
+  {k:"rate",l:"Continuous throughput",t:"num",u:"mt/h",h:"Continuous units"},
+  {k:"freezeH",l:"Freezing time",t:"num",u:"h"},
+  {k:"handleH",l:"Loading + unloading + defrost",t:"num",u:"h"},
+  {k:"kw",l:"Cooling power",t:"num",u:"kW"},
+  {k:"evap",l:"Evaporating temperature",t:"num",u:"°C"},
+  {k:"core",l:"Target core temperature",t:"num",u:"°C"},
+  {k:"refr",l:"Refrigerant",t:"dl",dl:"refr"},
+  {k:"stations",l:"Plates / stations / trolleys",t:"num"},
+  {k:"brand",l:"Brand / year"},
+  {k:"note",l:"Comments",w:"w2"},PHOTOS
+];
+const P_COLD = [
+  {k:"name",l:"Cold room name"},
+  {k:"setpoint",l:"Set-point",t:"num",u:"°C"},
+  {k:"cap",l:"Capacity",t:"num",u:"mt"},
+  {k:"pallets",l:"Pallet positions",t:"num"},
+  {k:"storeType",l:"Storage type",t:"sel",o:["Selective racking","Drive-in racking","Mobile racking","Floor stacked","Reefer containers"]},
+  {k:"refr",l:"Refrigerant",t:"dl",dl:"refr"},
+  {k:"logger",l:"Continuous temperature logging",t:"yn"},
+  {k:"alarm",l:"Alarm / backup power",t:"yn"},
+  {k:"note",l:"Comments",w:"w2"},PHOTOS
+];
+const P_LOAD = [
+  {k:"perDay",l:"Container stuffing capacity",t:"num",u:"FCL/day"},
+  {k:"docks",l:"Loading docks",t:"num"},
+  {k:"preCool",l:"Container pre-cooling checked",t:"yn"},
+  {k:"note",l:"Comments",w:"w2"},PHOTOS
+];
+/* ---------- QC ---------- */
+const QC_DOCS = [
+  ["Food safety system",[["haccp","HACCP plan (validated, species-specific)"],["prp","Prerequisite programmes (GMP / SSOP)"],["haccpTeam","HACCP team & training records"],["sanit","Cleaning & sanitation records"],["pest","Pest control contract & logs"],["water","Water & ice potability analyses"]]],
+  ["Raw material & species hazards",[["reception","Raw material reception records (time, temperature, sensory)"],["histamine","Histamine sampling plan & results"],["parasite","Parasite (Anisakis) visual inspection"],["tvbn","TVB-N / freshness tests"],["metals","Heavy metals (Hg, Pb, Cd)"],["micro","Microbiology analyses"]]],
+  ["Monitoring records",[["temps","Temperature logs (holding, freezing, cold store)"],["calib","Calibration (thermometers, scales, detectors)"],["metal","Metal detection / foreign body control"],["netw","Net weight & glazing control"]]],
+  ["Regulatory & export",[["catch","Catch certificates (EU IUU)"],["health","Health certificate issuance"],["landing","Landing declarations / logbooks"],["labels","Labelling (latin name, FAO area, gear, lot)"],["packmat","Food-contact packaging declarations"]]],
+  ["Management",[["supplier","Supplier & vessel approval procedure"],["recall","Recall / withdrawal procedure"],["mock","Mock recall report"],["complaints","Complaints register"],["capa","Corrective & preventive actions log"],["internal","Internal audit programme"],["training","Staff hygiene training"]]]
+];
+const QC_TRACE = [
+  {k:"system",l:"Traceability system",t:"sel",o:["Paper records","Spreadsheet","ERP / dedicated software","Mobile app / blockchain"]},
+  {k:"systemName",l:"Software / system name"},
+  {k:"vesselLot",l:"Vessel → lot link",t:"yn"},
+  {k:"landingDate",l:"Landing date & time per lot",t:"yn"},
+  {k:"catchLot",l:"Catch certificate per lot",t:"yn"},
+  {k:"oneBack",l:"One step back",t:"yn"},
+  {k:"oneFwd",l:"One step forward",t:"yn"},
+  {k:"massBal",l:"Mass balance",t:"yn"},
+  {k:"mockDate",l:"Last mock recall",t:"date"},
+  {k:"mockH",l:"Mock recall duration",t:"num",u:"h"},
+  {k:"note",l:"How traceability works",t:"ta",w:"wf"}
+];
+/* ---------- Audits ---------- */
+const A_F = [
+  {k:"date",l:"Audit date",t:"date"},
+  {k:"type",l:"Audit type",t:"dl",dl:"audit"},
+  {k:"auditor",l:"Auditor(s)"},
+  {k:"org",l:"Audit body"},
+  {k:"score",l:"Score / grade",h:"e.g. 87 % · Grade A"},
+  {k:"result",l:"Result",t:"sel",o:["Pass","Conditional pass","Fail","Pending report"]},
+  {k:"critical",l:"Critical NCs",t:"num"},
+  {k:"major",l:"Major NCs",t:"num"},
+  {k:"minor",l:"Minor NCs",t:"num"},
+  {k:"capa",l:"Corrective actions",t:"sel",o:["Closed","In progress","Overdue","Not started"]},
+  {k:"nextDue",l:"Next audit due",t:"date"},
+  {k:"report",l:"Report reference"},
+  {k:"summary",l:"Summary of findings",t:"ta",w:"wf"}
+];
+
+/* ---------- state ---------- */
+const LSKEY="denis-producer-cards-v1";
+const COLS=["producers","units","places","legs"];
+const S={closed:(()=>{try{return JSON.parse(localStorage.getItem("denis-card-ui")||"{}")}catch(e){return{}}})(),photoRes:null,db:{producers:{},units:{},places:{},legs:{}},reg:"producers",sel:{producers:null,units:null,places:null},tab:"overview",q:"",stf:"",mode:"local",ready:false,loaded:{}};
+S.producers=S.db.producers;
+let DB=null, DL=null;
+const pending={}, writing={}, timers={};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const P=()=>S.db.producers[S.sel.producers];
+const CUR=()=>S.reg==="legs"?null:S.db[S.reg][S.sel[S.reg]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>(v===""||v==null||isNaN(+v))?0:+v;
+const hasNum=v=>v!==""&&v!=null&&!isNaN(+v);
+const fmt=(n,d=1)=>(n==null||n===""||!isFinite(n))?"—":(+n).toLocaleString("en-GB",{maximumFractionDigits:d,minimumFractionDigits:0});
+const arr=v=>Array.isArray(v)?v:[];
+const trunc=(s,n)=>{s=String(s||"");return s.length>n?s.slice(0,n-1)+"…":s};
+function getP(o,path){return path.split(".").reduce((a,k)=>a==null?undefined:a[k],o)}
+function setP(o,path,v){const ks=path.split(".");let a=o;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(a[k]==null||typeof a[k]!=="object")a[k]=/^\d+$/.test(ks[i+1])?[]:{};a=a[k]}a[ks[ks.length-1]]=v}
+function blank(){return{id:uid(),general:{status:"Prospect",trust:0,estType:[],season:Array(12).fill(0)},products:[],certs:[],supply:[],contacts:[],processing:{lineHours:20,freezerHours:24,workDays:280,yieldPct:100,fclMt:27,unloading:{methods:[]},transport:{modes:[]},holding:[],grading:{types:[]},cutting:{machines:[]},gutting:{_merged:true},packing:[],freezers:[],coldStores:[],loading:{}},logistics:{currency:"USD",edges:[]},qc:{docs:{},extra:[],lot:{segments:[]},trace:{}},audits:[],custom:{},meta:{created:Date.now(),updated:Date.now()}}}
+function norm(p){const b=blank();for(const k of Object.keys(b)){if(p[k]==null)p[k]=b[k];else if(typeof b[k]==="object"&&!Array.isArray(b[k]))for(const j of Object.keys(b[k]))if(p[k][j]==null)p[k][j]=b[k][j]}
+  const pr=p.processing;if(!pr.cutting.machines)pr.cutting.machines=[];if(!p.qc.lot.segments)p.qc.lot.segments=[];
+  if(!Array.isArray(p.supply))p.supply=[];if(!Array.isArray(p.logistics.edges))p.logistics.edges=[];
+  const u=pr.unloading;if(!Array.isArray(u.methods)){u.methods=arr(u.type).map((t,i)=>({id:"um"+i,type:t,...(i===0&&hasNum(u.rate)?{rate:u.rate}:{})}))}
+  const t=pr.transport;if(!Array.isArray(t.modes)){t.modes=arr(t.mode).filter(m=>!/^On site/.test(m)).map((m,i)=>i===0?{id:"tm0",type:m,trucks:t.trucks,truckCap:t.truckCap,roundTrip:t.roundTrip}:{id:"tm"+i,type:m});if(arr(t.mode).some(m=>/^On site/.test(m))&&!t.onSite)t.onSite="yes"}
+  const g=pr.grading;if(!Array.isArray(g.types)){g.types=g.tech?[{id:"gt0",type:g.tech,units:g.units,capacity:hasNum(g.capacity)?Math.round(num(g.capacity)/(num(g.units)||1)*100)/100:"",grades:g.grades,ranges:g.ranges,brand:g.brand}]:[]}
+  const gu=pr.gutting;if(gu&&!gu._merged&&(arr(gu.machines).length||arr(gu.method).length)){const GT={"Manual":"Manual","Mechanical (rotary knife)":"Mechanical (rotary knife / spoon)","Vacuum gutting":"Vacuum","Nobbing (head + gut pull)":"Mechanical (rotary knife / spoon)"};const gm=GT[arr(gu.method)[0]]||"Other";
+    const ms=arr(gu.machines).length?gu.machines.map((m,i)=>({...m,id:m.id||"gm"+i,gutTech:gm})):[{id:"gm0",type:"Gutting station",gutTech:gm}];pr.cutting.machines=arr(pr.cutting.machines).concat(ms);if(gu.enabled==="yes")pr.cutting.enabled="yes";pr.gutting={_merged:true}}
+  if(!Array.isArray(p.products)){const G=p.general;p.products=arr(G.species).map((s,i)=>({id:"pr"+i,species:s,form:arr(G.forms).slice(),season:arr(G.season).slice()}))}
+  return p}
+
+/* ---------- references between registers ---------- */
+function coordsOf(ref,depth=0){if(!ref||depth>3)return null;const i=ref.indexOf(":");const k=ref.slice(0,i),id=ref.slice(i+1);
+  if(k==="place"){const pl=S.db.places[id];return pl&&hasNum(pl.lat)&&hasNum(pl.lng)?{lat:+pl.lat,lng:+pl.lng}:null}
+  if(k==="unit"){const u=S.db.units[id];if(!u)return null;for(const f of["home","site","landingSite","ground"])if(u[f]){const c=coordsOf(u[f],depth+1);if(c)return c}return null}
+  if(k==="prod"){const p=S.db.producers[id];if(!p)return null;const g=p.general;if(hasNum(g.lat)&&hasNum(g.lng))return{lat:+g.lat,lng:+g.lng};if(g.ownUnit)return coordsOf("unit:"+g.ownUnit,depth+1);return null}
+  return null}
+function refInfo(ref){if(!ref)return null;const i=ref.indexOf(":");const k=ref.slice(0,i),id=ref.slice(i+1);
+  if(k==="prod"){const p=S.db.producers[id];if(!p)return{label:"(deleted producer)",sub:"",col:"#7C879A",kind:"Producer"};const g=p.general;const ou=g.ownUnit&&S.db.units[g.ownUnit];
+    return{label:g.tradeName||g.legalName||"Producer",sub:ou?"Vessel · "+(ou.name||""):[g.city,g.country].filter(Boolean).join(", ")||"Producer",col:"#D46A12",kind:"Producer"}}
+  if(k==="unit"){const u=S.db.units[id];if(!u)return{label:"(deleted unit)",sub:"",col:"#7C879A",kind:"Supply units"};return{label:u.name||"Unnamed unit",sub:(isGen(u)?"Standard family · ":"")+(u.type||"Supply unit"),col:ut(u).col,kind:"Supply units"}}
+  if(k==="place"){const pl=S.db.places[id];if(!pl)return{label:"(deleted place)",sub:"",col:"#7C879A",kind:"Places"};return{label:pl.name||"Unnamed place",sub:[pl.type,pl.locode].filter(Boolean).join(" · "),col:PLACE_TYPES[pl.type]||"#7C879A",kind:pl.type||"Places"}}
+  return null}
+/* routes (legs) register: one shared record per place pair + mode class */
+function legFind(f,t,mc){return Object.values(S.db.legs).find(l=>l.mclass===mc&&((l.from===f&&l.to===t)||(l.from===t&&l.to===f)))}
+function hav(a,b){const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const s=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(s))}
+const SPEED={road:[1.3,55],rail:[1.2,45],sea:[1.15,18.5],river:[1.3,12],"on site":[1,4]};
+function estimate(l){const a=coordsOf(l.from),b=coordsOf(l.to);if(!a||!b)return null;const [f,v]=SPEED[l.mclass]||[1.3,50];const km=Math.round(hav(a,b)*f*10)/10;return{km,h:Math.max(.1,Math.round(km/v*10)/10)}}
+function legFor(e,create){if(!e||!e.from||!e.to||!e.mode)return null;const mc=mclass(e.mode);let l=legFind(e.from,e.to,mc);
+  if(!l&&create){l={id:"L"+uid(),from:e.from,to:e.to,mclass:mc,km:"",h:"",src:"",updated:Date.now()};const est=estimate(l);if(est){l.km=est.km;l.h=est.h;l.src="estimated"}S.db.legs[l.id]=l;touch("legs",l.id)}
+  return l||null}
+function gmapsLink(l){const a=coordsOf(l.from),b=coordsOf(l.to);if(!a||!b||!(l.mclass==="road"||l.mclass==="rail"))return"";return`https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=${l.mclass==="rail"?"transit":"driving"}`}
+function legUsage(id){let n=0;Object.values(S.db.producers).forEach(p=>arr(p.logistics.edges).forEach(e=>{const l=legFor(e,false);if(l&&l.id===id)n++}));return n}
+function unitUsage(id){return Object.values(S.db.producers).filter(p=>arr(p.supply).some(l=>l.unit===id)||p.general.ownUnit===id)}
+function placeUsage(ref){const ps=Object.values(S.db.producers).filter(p=>arr(p.logistics.edges).some(e=>e.from===ref||e.to===ref));const us=Object.values(S.db.units).filter(u=>["home","site","landingSite","ground"].some(f=>u[f]===ref));const ls=Object.values(S.db.legs).filter(l=>l.from===ref||l.to===ref);return{ps,us,ls}}
+function supplyMt(l){const u=S.db.units[l.unit];if(!u||!has(u,"fish"))return 0;return num(l.dailyMt)||(num(l.catchTrip)/(num(l.tripDays)||1)*(isGen(u)?(num(l.unitsCount)||num(u.famCount)||1):1))||num(u.dailyMt)}
+
+/* ---------- dates & status ---------- */
+function expiryPill(d,label){if(!d)return`<span class="pill">${label||"No expiry"}</span>`;const days=Math.round((new Date(d)-new Date())/864e5);
+  if(days<0)return`<span class="pill bad">Expired ${esc(d)}</span>`;if(days<=90)return`<span class="pill warn">Expires in ${days} d</span>`;return`<span class="pill ok">Valid → ${esc(d)}</span>`}
+function starColor(n){return n>=4?"var(--ok)":n==3?"var(--warn)":"var(--bad)"}
+function starsRO(n){n=+n||0;if(!n)return`<span class="muted" style="font-size:12px">not rated</span>`;return`<span class="stars ro" style="--sc:${starColor(n)}" title="${n}/5">${[1,2,3,4,5].map(i=>`<span class="${i<=n?"on":""}">★</span>`).join("")}</span>`}
+function statusPill(s){return`<span class="pill ${STATUS[s]??""}">${esc(s||"No status")}</span>`}
+
+/* ---------- capacity engine ---------- */
+function calc(p){
+  const pr=p.processing||{},H=num(pr.lineHours)||20,FH=num(pr.freezerHours)||24,Y=(num(pr.yieldPct)||100)/100,FCL=num(pr.fclMt)||27;
+  const st=[];const add=o=>st.push(o);
+  const u=pr.unloading||{},uh=num(u.hours)||H;const um=arr(u.methods);let ur=um.reduce((a,m)=>a+(num(m.units)||1)*num(m.rate),0);if(!ur)ur=num(u.rate);
+  add({key:"unloading",label:"Unloading",app:true,mth:ur,day:ur?ur*uh:0,note:ur?`${um.length||1} method(s) · ${fmt(ur)} mt/h × ${uh} h`:"not entered"});
+  const t=pr.transport||{};let tr=num(t.override),tn="";const th=num(t.hours)||H;
+  const onsite=t.onSite==="yes"&&!tr;const tm=arr(t.modes);
+  if(!tr){tr=tm.reduce((a,m)=>a+(num(m.roundTrip)?num(m.trucks)*num(m.truckCap)/num(m.roundTrip):0),0);if(tr)tn=`${tm.length} mode(s) · ${tm.reduce((a,m)=>a+num(m.trucks),0)} vehicles`}else tn=`${fmt(tr)} mt/h stated`;
+  add({key:"transport",label:"Transport",app:!onsite,mth:tr,day:tr*th,note:onsite?"on site":(tn||"not entered")});
+  const g=pr.grading||{};const ga=g.enabled!=="no";const gt=arr(g.types);const gr=gt.reduce((a,x)=>a+(num(x.units)||1)*num(x.capacity),0)||num(g.capacity);
+  add({key:"grading",label:"Grading",app:ga,mth:gr,day:gr*H,note:!ga?"no grading":gr?`${gt.reduce((a,x)=>a+(num(x.units)||1),0)} grader(s), ${gt.map(x=>x.type.split(" (")[0]).join(" + ")}`:"not entered"});
+  for(const [key,label] of [["cutting","Cutting & gutting"]]){const c=pr[key]||{};const ms=arr(c.machines);const sum=ms.reduce((a,m)=>a+(num(m.qty)||1)*num(m.cap),0);
+    const app=c.enabled==="yes"||(c.enabled!=="no"&&ms.length>0);const share=(num(c.share)||100)/100;const eff=sum/share;
+    add({key,label,app,mth:eff,day:eff*H,note:!app?"not done on site":sum?`${ms.reduce((a,m)=>a+(num(m.qty)||1),0)} machine(s) · ${fmt(sum)} mt/h on ${Math.round(share*100)} % of volume`:"not entered"})}
+  const pk=arr(pr.packing).reduce((a,l)=>a+(num(l.qty)||1)*num(l.cap),0);
+  add({key:"packing",label:"Packing",app:true,mth:pk/Y,day:pk*H/Y,note:pk?`${arr(pr.packing).length} format(s) · ${fmt(pk)} mt/h product`:"not entered"});
+  let fz=0;const fzu=arr(pr.freezers).map(f=>{const q=num(f.qty)||1;let d=0;
+    if((f.mode||"").startsWith("Continuous"))d=q*num(f.rate)*FH;else{const cyc=(num(f.freezeH)+num(f.handleH))>0?FH/(num(f.freezeH)+num(f.handleH)):0;d=q*num(f.batch)*cyc}fz+=d;return{...f,day:d}});
+  add({key:"freezing",label:"Freezing",app:true,mth:fz/24/Y,day:fz/Y,note:fz?`${fzu.length} unit type(s) · ${fmt(fz)} mt/24h product`:"not entered",units:fzu,dayProduct:fz});
+  const ld=pr.loading||{},ldd=num(ld.perDay)*FCL;
+  add({key:"loading",label:"Container loading",app:true,mth:ldd/24/Y,day:ldd/Y,note:ldd?`${ld.perDay} FCL × ${FCL} mt`:"not entered"});
+  const valid=st.filter(s=>s.app&&s.day>0);const bott=valid.length?valid.reduce((a,b)=>b.day<a.day?b:a):null;
+  const hold=arr(pr.holding).reduce((a,h)=>a+(num(h.qty)||1)*num(h.cap),0);
+  const cold=arr(pr.coldStores).reduce((a,c)=>a+num(c.cap),0);
+  const rate=bott?bott.day/H:0;
+  const supply=arr(p.supply).reduce((a,l)=>a+supplyMt(l),0);
+  const missing=st.filter(s=>s.app&&!s.day).map(s=>s.label);
+  return{st,bott,hold,holdH:rate?hold/rate:0,cold,coldDays:fz?cold/fz:0,coldFcl:cold/FCL,supply,H,FH,Y,FCL,missing,fz,annual:bott?bott.day*(num(pr.workDays)||280):0};
+}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const f=x/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+function chartSVG(c){
+  const rows=c.st,W=760,L=150,R=110,rowH=34,top=26,Hh=top+rows.length*rowH+30;
+  const maxV=Math.max(...rows.map(r=>r.day||0),c.supply||0,1)*1.08;const step=niceStep(maxV/5);const max=Math.ceil(maxV/step)*step;const x=v=>L+(W-L-R)*v/max;
+  let s=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Capacity per processing stage, mt per day">`;
+  for(let v=0;v<=max+1e-9;v+=step){s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${top-6}" y2="${Hh-24}" stroke="var(--line)" stroke-width="1"/><text x="${x(v)}" y="${Hh-8}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${fmt(v,0)}</text>`}
+  s+=`<text x="${L-10}" y="${Hh-8}" text-anchor="end" font-size="11" fill="var(--muted)">mt/day →</text>`;
+  rows.forEach((r,i)=>{const y=top+i*rowH;const isB=c.bott&&r.key===c.bott.key;
+    let col="var(--c-processing)",op=1;
+    if(!r.app){col="var(--na)";op=.35}else if(!r.day){col="var(--na)"}else if(isB)col="var(--bad)";else if(c.bott&&c.bott.day/r.day>.85)col="var(--warn)";else col="var(--ok)";
+    s+=`<text x="${L-10}" y="${y+rowH/2+4}" text-anchor="end" font-size="13" fill="var(--ink)" font-weight="${isB?600:400}" opacity="${r.app?1:.5}">${r.label}</text>`;
+    if(r.app&&r.day>0){s+=`<rect x="${L}" y="${y+6}" width="${Math.max(2,x(r.day)-L)}" height="${rowH-12}" rx="4" fill="${col}" opacity="${op}"><title>${r.label}: ${fmt(r.day,0)} mt/day · ${fmt(r.mth)} mt/h</title></rect>`;
+      s+=`<text x="${x(r.day)+6}" y="${y+rowH/2+4}" font-size="12" fill="var(--ink)" font-family="IBM Plex Mono,monospace" font-weight="${isB?600:400}">${fmt(r.day,0)}${isB?"  ◀ bottleneck":""}</text>`}
+    else s+=`<text x="${L+4}" y="${y+rowH/2+4}" font-size="12" fill="var(--muted)" font-style="italic">${r.app?"not entered":"n/a · "+r.note}</text>`});
+  if(c.bott){s+=`<line x1="${x(c.bott.day)}" x2="${x(c.bott.day)}" y1="${top-8}" y2="${Hh-24}" stroke="var(--bad)" stroke-dasharray="4 3" stroke-width="1.5"/>`}
+  if(c.supply){s+=`<line x1="${x(c.supply)}" x2="${x(c.supply)}" y1="${top-8}" y2="${Hh-24}" stroke="var(--c-fleet)" stroke-dasharray="2 3" stroke-width="2"/><text x="${x(c.supply)}" y="${top-12}" text-anchor="middle" font-size="11" fill="var(--c-fleet)" font-weight="600">fleet supply ${fmt(c.supply,0)}</text>`}
+  return s+"</svg>";
+}
+function flowHTML(c){
+  return`<div class="flow">${c.st.filter(s=>s.app).map((s,i,a)=>{const isB=c.bott&&s.key===c.bott.key;const col=!s.day?"var(--na)":isB?"var(--bad)":(c.bott&&c.bott.day/s.day>.85)?"var(--warn)":"var(--ok)";
+    return`<div class="fstep ${isB?"bott":""}" style="--fc:${col}"><small class="muted">${s.label}</small><b>${s.day?fmt(s.day,0):"—"}</b><em>${s.day?`mt/day · ${fmt(s.mth)} mt/h`:"not entered"}</em></div>${i<a.length-1?'<div class="farrow" aria-hidden="true">→</div>':""}`}).join("")}</div>`;
+}
+function capBlock(p,full){const c=calc(p);
+  return grp("Capacity flow & bottleneck",`<div style="display:flex;flex-direction:column;gap:14px"><small class="muted">Raw-material equivalent · ${c.H} h line day · freezers ${c.FH} h</small>
+  ${flowHTML(c)}<div class="chart">${chartSVG(c)}</div>
+  <div class="legend"><span><i style="background:var(--bad)"></i>Bottleneck</span><span><i style="background:var(--warn)"></i>Within 15 % of bottleneck</span><span><i style="background:var(--ok)"></i>Spare capacity</span><span><i style="background:var(--c-fleet)"></i>Fleet supply potential (Σ catch ÷ trip days)</span></div>
+  <div class="kpis">
+   <div class="kpi" style="--sec:var(--c-processing)"><small class="muted">Holding buffer before processing</small><b>${fmt(c.hold,0)} mt</b><span>${c.holdH?fmt(c.holdH)+" h at bottleneck rate":"—"}</span></div>
+   <div class="kpi" style="--sec:var(--c-processing)"><small class="muted">Cold storage</small><b>${fmt(c.cold,0)} mt</b><span>${c.coldDays?fmt(c.coldDays)+" days of freezing output · ":""}${fmt(c.coldFcl,0)} FCL</span></div>
+   <div class="kpi" style="--sec:var(--c-processing)"><small class="muted">Annual potential</small><b>${fmt(c.annual,0)} mt</b><span>bottleneck × ${num(p.processing.workDays)||280} days</span></div>
+   <div class="kpi" style="--sec:var(--c-fleet)"><small class="muted">Fleet vs plant</small><b>${c.supply&&c.bott?fmt(c.supply/c.bott.day*100,0)+" %":"—"}</b><span>${c.supply&&c.bott?(c.supply<c.bott.day?"supply-limited":"plant-limited"):"needs fleet catch data"}</span></div>
+  </div>${c.missing.length?`<div class="banner">Missing capacity for: ${c.missing.join(", ")}. The bottleneck only counts stages with a value.</div>`:""}</div>`,"--c-processing",c.bott?`<span class="pill bad">Bottleneck: ${c.bott.label} · ${fmt(c.bott.day,0)} mt/day</span>`:'<span class="pill">No bottleneck yet</span>');
+}
+
+/* ---------- field rendering ---------- */
+function fid(path){return"f_"+path.replace(/[^\w]/g,"_")}
+function CTXD(){return{o:CUR(),c:S.reg,d:S.sel[S.reg]}}
+function optGroup(label,items,v){return items.length?`<optgroup label="${esc(label)}">${items.map(([val,lab])=>`<option value="${esc(val)}"${val===v?" selected":""}>${esc(lab)}</option>`).join("")}</optgroup>`:""}
+function placeGroups(v){const by={};Object.values(S.db.places).forEach(pl=>{const k=pl.type||"Unclassified";(by[k]=by[k]||[]).push(["place:"+pl.id,(pl.name||"(unnamed)")+(pl.locode?" · "+pl.locode:"")])});return Object.keys(by).sort().map(k=>optGroup("Place · "+k,by[k].sort((a,b)=>a[1].localeCompare(b[1])),v)).join("")}
+function placeOptions(v){return`<option value="">—</option>${placeGroups(v)}<option value="__newplace">+ New place…</option>`}
+function unitOptions(v){const by={};Object.values(S.db.units).forEach(u=>{const k=u.type||"Unclassified";(by[k]=by[k]||[]).push([u.id,(u.name||"(unnamed)")+(u.imo?" · IMO "+u.imo:u.regNo?" · "+u.regNo:"")])});return`<option value="">—</option>${Object.keys(by).map(k=>optGroup(k,by[k],v)).join("")}<option value="__newunit">+ New supply unit…</option>`}
+function nodeOptions(v){const p=P();const linked=arr(p.supply).map(l=>S.db.units[l.unit]).filter(Boolean);
+  return`<option value="">—</option>${optGroup("This producer",[["prod:"+p.id,p.general.tradeName||p.general.legalName||"This producer"]],v)}${optGroup("Supply units of this producer",linked.map(u=>["unit:"+u.id,u.name||"(unnamed)"]),v)}${placeGroups(v)}${optGroup("Other producers",Object.values(S.db.producers).filter(x=>x.id!==p.id).map(x=>["prod:"+x.id,x.general.legalName||"Producer"]),v)}<option value="__newplace">+ New place…</option>`}
+function fld(d,base,ctx){
+  ctx=ctx||CTXD();const p=ctx.o||{};const path=base?base+"."+d.k:d.k;const v=getP(p,path);
+  const same=ctx.c===S.reg&&ctx.d===S.sel[S.reg];const id=same?fid(path):fid(ctx.c+"."+ctx.d+"."+path);let c="";const dp=`data-p="${path}" data-c="${ctx.c}" data-d="${esc(ctx.d)}"`;
+  if(d.u&&d.u.includes("¤")){const pp=P();d={...d,u:d.u.replace("¤",(pp&&pp.logistics&&pp.logistics.currency)||"USD")}}
+  switch(d.t){
+    case"num":c=d.u?`<div class="inu"><input id="${id}" type="number" step="any" inputmode="decimal" ${dp} data-t="num" value="${v??""}"><span>${d.u}</span></div>`:`<input id="${id}" type="number" step="any" inputmode="decimal" ${dp} data-t="num" value="${v??""}">`;break;
+    case"ta":c=`<textarea id="${id}" ${dp}>${esc(v)}</textarea>`;break;
+    case"sel":c=`<select id="${id}" ${dp}><option value="">—</option>${d.o.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("")}${v&&!d.o.includes(v)?`<option selected>${esc(v)}</option>`:""}</select>`;break;
+    case"ref":{const cs=arr(p.contacts);const self=getP(p,base+".id");c=`<select id="${id}" ${dp}><option value="">— top of organisation —</option>${cs.filter(x=>x.id!==self).map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.name||"(unnamed)")}${x.title?" · "+esc(x.title):""}</option>`).join("")}</select>`;break}
+    case"node":c=`<select id="${id}" ${dp}>${nodeOptions(v)}</select>`;break;
+    case"pref":c=`<div style="display:flex;gap:6px"><select id="${id}" ${dp} style="flex:1">${placeOptions(v)}</select>${v?`<button type="button" class="btn sm" data-goto="${esc(v)}" title="Open place">↗</button>`:""}</div>`;break;
+    case"uref":c=`<div style="display:flex;gap:6px"><select id="${id}" ${dp} style="flex:1">${unitOptions(v)}</select>${v?`<button type="button" class="btn sm" data-goto="unit:${esc(v)}" title="Open in register">↗</button>`:""}</div>`;break;
+    case"umulti":{const a=arr(v);const self=getP(p,base+".unit");const linked=arr(p.supply).map(l=>l.unit).filter(x=>x&&x!==self);
+      c=linked.length?`<div class="chips" id="${id}">${linked.map(x=>{const u=S.db.units[x];return`<button type="button" class="chip ${a.includes(x)?"on":""}" ${dp} data-t="multi" data-v="${esc(x)}">${esc(u?u.name||"(unnamed)":"?")}</button>`}).join("")}</div>`:'<small>Link the catching units to this producer first.</small>';break}
+    case"mdet":{const a=arr(v);const sel=a.map(x=>x.type);
+      c=`<div class="chips" id="${id}" role="group" aria-label="${esc(d.l)}">${d.o.map(x=>`<button type="button" class="chip ${sel.includes(x)?"on":""}" ${dp} data-t="mdet" data-v="${esc(x)}" aria-pressed="${sel.includes(x)}">${sel.includes(x)?"✓ ":"+ "}${esc(x)}</button>`).join("")}</div>`
+       +(a.length?`<div class="items mdet">${a.map((it,i)=>{const key="m|"+path+"|"+it.type;return`<details class="item" data-key="${esc(key)}" ${S.closed[key]?"":"open"}><summary><span class="ttl">${esc(it.type)}</span><span class="sp"></span>${d.sumF?d.sumF(it):""}</summary><div class="body">${grid(d.sub,path+"."+i,ctx)}</div></details>`}).join("")}</div>`:`<small>Tap each ${esc(d.l.toLowerCase().replace(/s$/,""))} used here: a detail block opens for each one.</small>`);break}
+    case"photos":{const a=arr(v);c=`<div class="photos" id="${id}">${a.map((ph,i)=>`<button type="button" class="ph" data-lb="${i}" ${dp} title="${esc(ph.cap||"Open photo")}"><img src="${esc(phSrc(ph))}" alt="${esc(ph.cap||"photo")}" loading="lazy">${ph.hd?'<span class="hd">HD</span>':""}</button>`).join("")}${canPhoto()?`<label class="ph add" title="Add photos (VGA by default, HD on request)"><span>＋ Photo</span><input type="file" accept="image/*" multiple data-photos="${path}" data-c="${ctx.c}" data-d="${esc(ctx.d)}" hidden></label>`:(!a.length?'<small>No photo</small>':"")}</div>`;break}
+    case"multi":{const a=arr(v);c=`<div class="chips" id="${id}" role="group" aria-label="${esc(d.l)}">${d.o.map(x=>`<button type="button" class="chip ${a.includes(x)?"on":""}" ${dp} data-t="multi" data-v="${esc(x)}" aria-pressed="${a.includes(x)}">${esc(x)}</button>`).join("")}</div>`;break}
+    case"yn":c=`<div class="seg" id="${id}" role="group">${[["yes","Yes","y"],["no","No","n"],["","Unknown","x"]].map(([val,lab,cl])=>`<button type="button" class="${cl} ${(v||"")===val?"on":""}" ${dp} data-t="set" data-v="${val}">${lab}</button>`).join("")}</div>`;break;
+    case"stars":{const n=+v||0;c=`<div class="stars" id="${id}" style="--sc:${starColor(n)}" role="group" aria-label="${esc(d.l)}">${[1,2,3,4,5].map(i=>`<button type="button" class="${i<=n?"on":""}" ${dp} data-t="star" data-v="${i}" aria-label="${i} of 5">★</button>`).join("")}<button type="button" class="btn ghost sm" ${dp} data-t="star" data-v="0">clear</button></div>`;break}
+    case"months":{const a=Array.isArray(v)?v:Array(12).fill(0);c=`<div class="months" id="${id}">${MONTHS.map((m,i)=>`<button type="button" class="l${a[i]||0}" ${dp} data-t="month" data-v="${i}" title="${["Off","Low / partial","Peak / full"][a[i]||0]}">${m}</button>`).join("")}</div><small><span style="color:var(--c-fleet);font-weight:600">■</span> peak / full &nbsp; <span style="opacity:.5;color:var(--c-fleet)">■</span> low / partial</small>`;break}
+    case"tags":c=`<input id="${id}" ${dp} data-t="tags" value="${esc(arr(v).join(", "))}">`;break;
+    case"dl":c=`<input id="${id}" ${dp} list="dl-${d.dl}" value="${esc(v)}">`;break;
+    case"date":c=`<input id="${id}" type="date" ${dp} value="${esc(v)}">`;break;
+    case"calc":c=`<div class="calc">${d.f(p,base?getP(p,base):null)}</div>`;break;
+    case"email":c=`<input id="${id}" type="email" ${dp} value="${esc(v)}">`;break;
+    case"url":c=`<input id="${id}" type="url" ${dp} value="${esc(v)}" placeholder="https://">`;break;
+    case"coord":c=`<input id="${id}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" ${dp} value="${esc(v)}" placeholder="Link or  23.7136, -15.9355">`;break;
+    default:c=`<input id="${id}" ${dp} value="${esc(v)}"${d.m?' class="mono"':""}>`;
+  }
+  return`<div class="fld ${d.w||""}"><label for="${id}">${esc(d.l)}${d.t!=="num"&&d.u?` <span class="u">(${d.u})</span>`:""}</label>${c}${d.h?`<small>${esc(d.h)}</small>`:""}</div>`;
+}
+const grid=(defs,base,ctx)=>`<div class="grid">${defs.map(d=>fld(d,base,ctx)).join("")}</div>`;
+function grp(title,body,sec,extra=""){const key=(S.reg==="producers"?S.tab:S.reg)+"|"+String(title).replace(/<[^>]+>/g,"");return`<details class="grp" style="--sec:var(${sec})" data-key="${esc(key)}" ${S.closed[key]?"":"open"}><summary><h3>${title}</h3><span class="sp"></span>${extra}<span class="chev" aria-hidden="true"></span></summary><div class="bd">${body}</div></details>`}
+function itemActs(path){return`<div class="acts"><button type="button" class="btn sm" data-dup="${path}">Duplicate</button><button type="button" class="btn sm danger" data-del="${path}">Delete</button></div>`}
+function customKV(key,sec){const p=P();const list=arr(p.custom[key]);
+  return`<div style="margin-top:14px"><div class="sub-h" style="--sec:var(${sec})">Additional fields</div><div class="grid" style="margin-top:10px">${list.map((c,i)=>`<div class="fld"><input aria-label="Field name" data-p="custom.${key}.${i}.k" value="${esc(c.k)}" placeholder="Field name" style="font-weight:500"><input aria-label="Value" data-p="custom.${key}.${i}.v" value="${esc(c.v)}" placeholder="Value"><button type="button" class="btn ghost sm danger" data-del="custom.${key}.${i}" style="align-self:flex-start">remove</button></div>`).join("")}<div class="fld" style="justify-content:flex-end"><button type="button" class="btn sm" data-add="custom.${key}">+ Add a field</button></div></div></div>`}
+
+/* ---------- completeness ---------- */
+function filled(o,defs){const ks=defs.filter(d=>d.t!=="calc");if(!o)return 0;return ks.filter(d=>{const v=o[d.k];return Array.isArray(v)?v.some(Boolean):v!==undefined&&v!==""&&v!==0&&v!==null}).length/ks.length}
+function qcScore(p){let n=0,s=0;QC_DOCS.forEach(([_,ds])=>ds.forEach(([k])=>{const st=(p.qc.docs[k]||{}).s;if(st==="na")return;n++;if(st==="yes")s+=1;else if(st==="partial")s+=.5}));arr(p.qc.extra).forEach(x=>{if(x.s==="na")return;n++;if(x.s==="yes")s++;else if(x.s==="partial")s+=.5});return n?s/n:0}
+function completeness(p){const g=p.general;const c=calc(p);
+  return{    fleet:p.supply.length?(p.supply.filter(l=>S.db.units[l.unit]).length/p.supply.length)*0.6+(p.supply.some(l=>supplyMt(l))?0.4:0):0,
+    contacts:p.contacts.length?Math.min(1,p.contacts.reduce((a,x)=>a+filled(x,C_F.slice(0,8)),0)/p.contacts.length*(p.contacts.length>=3?1:.7)):0,
+    processing:c.st.filter(s=>!s.app||s.day>0).length/c.st.length,
+    general:(filled(g,[...G_ID,...G_APP,...G_LOC])*0.7+(arr(p.certs).length?0.15:0)+(arr(p.products).length?0.15:0)),
+    qc:qcScore(p)*0.7+(p.qc.lot.example?0.15:0)+(filled(p.qc.trace,QC_TRACE)*0.15),
+    logistics:(()=>{const E=arr(p.logistics.edges);const part=s=>{const L=E.filter(e=>(e.side||"up")===s);return L.length?0.5*L.filter(e=>{const l=legFor(e,false);return l&&(hasNum(l.km)||hasNum(l.h))}).length/L.length:0};return part("up")+part("down")})(),
+    audits:p.audits.length?1:0}}
+
+/* ---------- views ---------- */
+function hero(p){const g=p.general;const comp=completeness(p);const et=arr(g.estType);
+  return`<div class="hero"><div>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${statusPill(g.status)}${starsRO(g.trust)}${p.meta.sample?'<span class="pill warn nodot">SAMPLE DATA</span>':""}<span class="pill tag nodot overall" title="Average completeness">${Math.round(Object.values(comp).reduce((a,b)=>a+b,0)/Object.values(comp).length*100)} % complete</span><span class="sp" style="flex:1"></span><button type="button" class="btn sm" data-dupp="1" title="Duplicate this producer">Duplicate</button><button type="button" class="btn sm" data-m="pdf" title="Export PDF with embedded data">PDF</button></div>
+   <h2 style="margin-top:8px">${esc(g.legalName||"Unnamed producer")}</h2>
+   <div class="sub">${[g.tradeName,[g.city,g.country].filter(Boolean).join(", "),g.founded?"est. "+g.founded:""].filter(Boolean).map(esc).join(" · ")||"Fill in section 1 to start the card"}</div>
+   <div class="ids">${[["DENIS code",g.denisCode],["EU approval",g.euApproval],["National approval",g.nationalApproval],["GACC",g.gacc],["Employees",g.employeesPerm?(g.employeesPerm+(g.employeesSeason?" / "+g.employeesSeason+" peak":"")):""]].filter(x=>x[1]).map(([k,v])=>`<div class="idk"><small class="muted">${k}</small><span>${esc(v)}</span></div>`).join("")}</div>
+   <div class="badges">${p.general.ownUnit&&S.db.units[p.general.ownUnit]?`<a href="#" data-goto="unit:${p.general.ownUnit}" class="pill tag" style="--sec:var(--c-processing);text-decoration:none">Vessel: ${esc(S.db.units[p.general.ownUnit].name||"")}${S.db.units[p.general.ownUnit].imo?" · IMO "+esc(S.db.units[p.general.ownUnit].imo):""}</a>`:""}${et.map(x=>`<span class="pill tag" style="--sec:var(--c-general)">${esc(x)}</span>`).join("")}${arr(p.certs).map(c=>{const d=c.expiry?Math.round((new Date(c.expiry)-new Date())/864e5):null;const cl=d==null?"":d<0?"bad":d<=90?"warn":"ok";return`<span class="pill ${cl}">${esc(c.name||"Certificate")}</span>`}).join("")}</div>
+  </div><div class="comp" aria-label="Section completeness">${TABNAMES.slice(1).map(([k,n])=>`<a href="#${k}" data-tab="${k}"><div class="lab"><span>${n.replace(/^\d · /,"")}</span><span class="num">${Math.round((comp[k]||0)*100)}%</span></div><div class="meter"><i style="width:${Math.round((comp[k]||0)*100)}%;background:var(${SEC[k]})"></i></div></a>`).join("")}</div></div>`}
+const SHORT={overview:"Overview",general:"General",fleet:"Supply",logistics:"Logistics",contacts:"Contacts",processing:"Process",qc:"QC",audits:"Audits"};
+function tabs(p){const cnt={fleet:p.supply.length,logistics:p.logistics.edges.length||"",contacts:p.contacts.length,audits:p.audits.length,general:p.certs.length?p.certs.length+" cert":""};
+  return TABNAMES.map(([k,n])=>`<button type="button" class="tab ${S.tab===k?"on":""}" style="--sec:var(${SEC[k]})" data-tab="${k}" role="tab" aria-selected="${S.tab===k}"><span class="dot"></span><span class="lg">${n}</span><span class="sh">${SHORT[k]}</span>${cnt[k]?` <span class="n">${cnt[k]}</span>`:""}</button>`).join("")}
+
+function vOverview(p){const g=p.general,c=calc(p);const lastA=[...p.audits].sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+  const keyC=p.contacts.filter(x=>x.primary==="yes"||x.decision==="yes").slice(0,4);const qc=qcScore(p);
+  const seas=Array.isArray(g.season)?g.season:[];
+  return`<div class="kpis">
+   <div class="kpi" style="--sec:var(--c-processing)"><small class="muted">Throughput (bottleneck)</small><b>${c.bott?fmt(c.bott.day,0)+" mt/day":"—"}</b><span>${c.bott?"limited by "+c.bott.label.toLowerCase():"capacities missing"}</span></div>
+   <div class="kpi" style="--sec:var(--c-processing)"><small class="muted">Freezing capacity</small><b>${c.fz?fmt(c.fz,0)+" mt/24h":"—"}</b><span>${arr(p.processing.freezers).length} unit type(s)</span></div>
+   <div class="kpi" style="--sec:var(--c-processing)"><small class="muted">Cold storage</small><b>${c.cold?fmt(c.cold,0)+" mt":"—"}</b><span>${c.coldDays?fmt(c.coldDays)+" days of output":""}</span></div>
+   <div class="kpi" style="--sec:var(--c-fleet)"><small class="muted">Supply units</small><b>${p.supply.length} linked</b><span>${(()=>{const m={};p.supply.forEach(l=>{const u=S.db.units[l.unit];if(u){const k=(u.type||"other").split(" (")[0].split(" /")[0].toLowerCase();m[k]=(m[k]||0)+1}});return Object.entries(m).map(([k,n])=>n+" "+k).join(" · ")||"none yet"})()}</span></div>
+   <div class="kpi" style="--sec:var(--c-qc)"><small class="muted">QC documentation</small><b>${Math.round(qc*100)} %</b><span>of applicable documents available</span></div>
+   <div class="kpi" style="--sec:var(--c-audits)"><small class="muted">Last audit</small><b>${lastA?esc(lastA.score||lastA.result||"—"):"—"}</b><span>${lastA?esc((lastA.date||"")+" · "+(lastA.type||"")):"no audit recorded"}</span></div>
+  </div>
+  ${capBlock(p)}
+  ${grp("Logistics tree · catch → plant → destination",treeSVG(p),"--c-logistics",`<a class="btn sm" href="#logistics" data-tab="logistics">Edit legs →</a>`)}
+  <div class="two">
+   ${grp("Approvals & certificates",`<table class="t"><tbody>
+     <tr><td>EU approval</td><td class="mono">${esc(g.euApproval||"—")}</td><td>${g.euStatus?`<span class="pill ${g.euStatus.startsWith("Listed")?"ok":g.euStatus.startsWith("Pending")?"warn":"bad"}">${esc(g.euStatus)}</span>`:""}</td></tr>
+     <tr><td>National approval</td><td class="mono">${esc(g.nationalApproval||"—")}</td><td>${g.nationalApproval?expiryPill(g.nationalExpiry):""}</td></tr>
+     ${g.gacc?`<tr><td>China GACC</td><td class="mono">${esc(g.gacc)}</td><td></td></tr>`:""}
+     ${p.certs.map(x=>`<tr><td>${esc(x.name||"Certificate")}</td><td class="mono">${esc(x.certNo||"")}</td><td>${expiryPill(x.expiry)}</td></tr>`).join("")}
+   </tbody></table>`,"--c-general")}
+   ${grp("Key contacts",keyC.length?`<div class="items">${keyC.map(x=>`<div style="display:flex;gap:10px;align-items:center">${avatar(x,"sm")}<div style="flex:1;min-width:0"><b>${esc(x.name)}</b> <span class="muted">${esc(x.title||"")}</span><br><small>${[x.email,x.whatsapp?"WA "+x.whatsapp:"",x.wechat?"WeChat "+x.wechat:""].filter(Boolean).map(esc).join(" · ")}</small></div>${starsRO(x.trust)}</div>`).join("")}</div>`:'<div class="empty">Mark contacts as primary or decision maker in section 3.</div>',"--c-contacts")}
+  </div>
+  <div class="two">
+   ${grp("Products of interest",arr(p.products).length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>Species</th><th>Form</th><th>Sizes</th><th>Season</th><th style="text-align:right">mt/yr</th></tr></thead><tbody>${p.products.map(x=>`<tr><td><b>${esc(x.species||"")}</b></td><td>${esc(arr(x.form).join(", "))}</td><td>${esc(x.sizes||"")}</td><td>${seasonMini(x.season)}</td><td class="num" style="text-align:right">${x.volume?fmt(x.volume,0):""}</td></tr>`).join("")}</tbody></table></div><p class="muted" style="margin:10px 0 0">${g.annualVolume?fmt(g.annualVolume,0)+" mt/yr total · ":""}${arr(g.exportMarkets).map(esc).join(", ")}</p>`:'<div class="empty">Add the products of interest in section 1.</div>',"--c-fleet")}
+   ${grp("Location",mapCard(g),"--c-general")}
+  </div>`}
+function mapCard(g){const la=num(g.lat),lo=num(g.lng);if(!g.lat&&!g.lng)return`<div class="empty">Paste a Google Maps link or enter coordinates.</div>`;
+  const X=(lo+180)/360*180,Y=(90-la)/180*90;
+  const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),m=Math.floor((a-d)*60),s=((a-d)*60-m)*60;return`${d}°${String(m).padStart(2,"0")}′${s.toFixed(0).padStart(2,"0")}″${v>=0?p:n}`};
+  let grid="";for(let i=1;i<6;i++)grid+=`<line x1="${i*30}" x2="${i*30}" y1="0" y2="90" stroke="var(--line)"/>`;for(let i=1;i<3;i++)grid+=`<line y1="${i*30}" y2="${i*30}" x1="0" x2="180" stroke="var(--line)"/>`;
+  return`<div class="mapcard"><svg viewBox="0 0 180 90" aria-hidden="true">${grid}<line x1="0" x2="180" y1="45" y2="45" stroke="var(--muted)" stroke-dasharray="2 2" opacity=".6"/><circle cx="${X}" cy="${Y}" r="9" fill="var(--c-general)" opacity=".2"/><circle cx="${X}" cy="${Y}" r="3.5" fill="var(--c-general)"/></svg>
+   <div><div class="mono" style="font-weight:500">${dms(la,"N","S")} &nbsp; ${dms(lo,"E","W")}</div><small>${la.toFixed(5)}, ${lo.toFixed(5)}</small>
+   <div class="acts" style="margin-top:8px"><a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">Open in Google Maps ↗</a><a class="btn sm" href="https://www.google.com/maps/@${la},${lo},800m/data=!3m1!1e3" target="_blank" rel="noopener">Satellite view ↗</a></div></div></div>`}
+
+function vGeneral(p){const s="--c-general";
+  return grp("Identity",grid(G_ID,"general")+customKV("identity",s),s)
+   +grp("Approvals & registrations",grid(G_APP,"general"),s)
+   +grp("Certifications",`<div class="items">${p.certs.length?p.certs.map((c,i)=>`<details class="item" ${c._new?"open":""}><summary><span class="ttl">${esc(c.name||"New certificate")}</span><span class="mono muted">${esc(c.certNo||"")}</span><span class="sp"></span>${expiryPill(c.expiry)}</summary><div class="body">${grid(CERT,"certs."+i)}${itemActs("certs."+i)}</div></details>`).join(""):'<div class="empty">No certificate recorded yet.</div>'}</div>`,s,`<button type="button" class="btn sm" data-add="certs">+ Add certificate</button>`)
+   +grp("Establishment type",grid(G_EST,"general"),s)
+   +grp("Location",grid(G_LOC,"general")+`<div style="margin-top:12px">${mapCard(p.general)}</div>`,s)
+   +grp("Site & facility photos",grid(G_PHOTO,"general"),s)
+   +grp("Products of interest",listBlock("products",PROD_F,x=>`${esc(x.species||"New product")} <span class="muted">· ${esc(arr(x.form).join(", "))}${x.sizes?" · "+esc(x.sizes):""}</span>`,"Add product",x=>seasonMini(x.season))+`<div style="margin-top:14px">${grid(G_VOL,"general")}</div>`+customKV("products",s),s)
+   +grp("Other products",grid(G_OTHER,"general"),s)}
+function seasonMini(a){a=Array.isArray(a)?a:[];return`<span class="mini-m" aria-label="Season">${MONTHS.map((m,i)=>`<i class="l${a[i]||0}" title="${m}"></i>`).join("")}</span>`}
+
+function aisLinks(v){const l=[];if(v.mmsi)l.push(`<a class="btn sm" target="_blank" rel="noopener" href="https://www.marinetraffic.com/en/ais/details/ships/mmsi:${encodeURIComponent(v.mmsi)}">MarineTraffic ↗</a>`,`<a class="btn sm" target="_blank" rel="noopener" href="https://www.vesselfinder.com/vessels/details/${encodeURIComponent(v.mmsi)}">VesselFinder ↗</a>`);
+  if(v.imo)l.push(`<a class="btn sm" target="_blank" rel="noopener" href="https://www.marinetraffic.com/en/ais/details/ships/imo:${encodeURIComponent(v.imo)}">IMO lookup ↗</a>`);return l.length?`<div class="acts" style="margin-top:10px">${l.join("")}</div>`:""}
+function unitBadge(u){return`<span class="pill tag" style="--sec:${ut(u).col}">${esc(u.type||"type not set")}</span>${isGen(u)?'<span class="pill nodot" style="font-size:11px">standard family</span>':""}`}
+function licPill(u){return !isGen(u)&&(u.licNo||u.licExpiry)?expiryPill(u.licExpiry,"licence: no expiry"):""}
+function unitFacts(u){return[u.flag,u.imo?"IMO "+u.imo:"",u.regNo,u.gear||u.fgType,u.holdMt?fmt(u.holdMt,0)+" mt hold":"",u.boats?u.boats+" boats":"",arr(u.cooling).join(" / ")].filter(Boolean).map(esc).join(" · ")}
+
+/* ---------- 2 · Supply units linked to a producer ---------- */
+function vSupply(p){const s="--c-fleet";const ls=p.supply;const us=ls.map(l=>S.db.units[l.unit]).filter(Boolean);
+  const byType={};us.forEach(u=>{const k=u.type||"Type not set";byType[k]=(byType[k]||0)+1});const tot=us.length||1;
+  const own=p.general.ownUnit&&S.db.units[p.general.ownUnit];const sup=ls.reduce((a,l)=>a+supplyMt(l),0);
+  const trusts=us.filter(u=>u.trust);
+  const summary=(own?`<div class="banner" style="background:color-mix(in srgb,var(--c-processing) 10%,var(--surface));border-color:var(--c-processing);margin-bottom:14px">This producer <b>is a vessel</b>: <a href="#" data-goto="unit:${own.id}">${esc(own.name||"vessel")}</a> (${esc(own.type||"")}). Its own catch and the boats that transload to it are listed below.</div>`:"")
+   +(ls.length?`<div class="kpis">
+     <div class="kpi" style="--sec:var(${s})"><small class="muted">Linked supply units</small><b>${ls.length}</b><span>${Object.entries(byType).map(([k,n])=>n+" "+k.split(" (")[0].toLowerCase()).join(" · ")}</span></div>
+     <div class="kpi" style="--sec:var(${s})"><small class="muted">Vessel hold capacity</small><b>${fmt(us.reduce((a,u)=>a+num(u.holdMt),0),0)} mt</b><span>${fmt(us.reduce((a,u)=>a+num(u.hatches),0),0)} holds · carriers ${fmt(us.filter(u=>has(u,"recv")).reduce((a,u)=>a+num(u.carryMt),0),0)} mt</span></div>
+     <div class="kpi" style="--sec:var(${s})"><small class="muted">Supply potential</small><b>${fmt(sup,0)} mt/day</b><span>catching units only (carriers not counted twice)</span></div>
+     <div class="kpi" style="--sec:var(${s})"><small class="muted">Licences / trust</small><b>${us.filter(u=>u.licExpiry&&new Date(u.licExpiry)<new Date()).length} expired</b><span>average trust ${trusts.length?fmt(trusts.reduce((a,u)=>a+ +u.trust,0)/trusts.length)+" / 5":"—"}</span></div></div>
+     <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:14px 0 6px">${Object.entries(byType).map(([k,n])=>`<div title="${esc(k)}: ${n}" style="width:${n/tot*100}%;background:${(UT[k]||{}).col||"#9AA7BC"}"></div>`).join("")}</div>
+     <div class="legend">${Object.entries(byType).map(([k,n])=>`<span><i style="background:${(UT[k]||{}).col||"#9AA7BC"}"></i>${esc(k)} · ${n}</span>`).join("")}</div>`
+     :'<div class="empty">No supply unit linked yet. Link fishing boats, carriers, set-nets or fleet groups from the Supply units register, or create them here.</div>');
+  const table=ls.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>Unit</th><th>Type</th><th>Flag</th><th>IMO / registration</th><th>Gear</th><th style="text-align:right">Hold mt</th><th>Relation</th><th style="text-align:right">Supply mt/day</th><th>Licence</th><th>Trust</th></tr></thead><tbody>${ls.map(l=>{const u=S.db.units[l.unit];if(!u)return`<tr><td colspan="10" class="muted">Link without a unit selected${l.unit?" (unit deleted)":""}</td></tr>`;
+      const rf=arr(l.receivesFrom).map(x=>S.db.units[x]).filter(Boolean);
+      return`<tr><td><a href="#" data-goto="unit:${u.id}"><b>${esc(u.name||"(unnamed)")}</b></a>${rf.length?`<br><small>receives from ${rf.map(x=>esc(x.name)).join(", ")}</small>`:""}</td><td>${unitBadge(u)}</td><td>${esc(u.flag||"")}</td><td class="mono">${esc(u.imo||u.regNo||"")}</td><td>${esc(u.gear||u.fgType||"")}</td><td class="num" style="text-align:right">${u.holdMt?fmt(u.holdMt,0):""}</td><td>${esc(l.relation||"")}</td><td class="num" style="text-align:right">${supplyMt(l)?fmt(supplyMt(l),0):has(u,"recv")?'<span class="muted">transport</span>':""}</td><td>${licPill(u)}</td><td>${starsRO(u.trust)}</td></tr>`}).join("")}</tbody></table></div>`:"";
+  const items=ls.map((l,i)=>{const u=S.db.units[l.unit];return`<details class="item" ${l._new?"open":""}><summary><span class="ttl">${esc(u?u.name||"(unnamed)":"Choose a supply unit")}</span>${u?unitBadge(u):""}<span class="muted">${esc(l.relation||"")}</span><span class="sp"></span>${u?starsRO(u.trust):""}</summary><div class="body" style="--sec:var(${s})">
+     ${u?`<div class="mapcard" style="grid-template-columns:1fr;gap:4px"><small class="muted">From the Supply units register (edit it there)</small><div>${unitFacts(u)||'<span class="muted">No details yet</span>'} ${licPill(u)}</div><div class="acts"><button type="button" class="btn sm" data-goto="unit:${u.id}">Open ${esc(u.name||"unit")} in register ↗</button></div></div>`:""}
+     ${grid(visU(SL_F,u),"supply."+i)}${itemActs("supply."+i)}</div></details>`}).join("");
+  return grp("Supply overview",summary,s)+grp("Linked supply units",table+`<div class="items" style="margin-top:12px">${items}</div>`,s,`<button type="button" class="btn sm" data-add="supply">+ Link a supply unit</button>`)+grp("Notes on supply",customKV("fleet",s),s)}
+
+/* ---------- logistics tree ---------- */
+function treeData(p){const me="prod:"+p.id;const E=[];
+  arr(p.logistics.edges).forEach((e,i)=>{if(e.from&&e.to&&e.from!==e.to)E.push({from:e.from,to:e.to,e,i,leg:legFor(e,false),pref:e.preferred==="yes"})});
+  arr(p.supply).forEach(l=>{if(!l.unit)return;arr(l.receivesFrom).forEach(r=>{if(r!==l.unit)E.push({from:"unit:"+r,to:"unit:"+l.unit,implicit:true})})});
+  if(p.general.ownUnit)arr(p.supply).forEach(l=>{if(l.unit&&l.unit!==p.general.ownUnit&&!E.some(x=>x.from==="unit:"+l.unit))E.push({from:"unit:"+l.unit,to:me,implicit:true})});
+  const nodes=new Set([me]);E.forEach(x=>{nodes.add(x.from);nodes.add(x.to)});arr(p.supply).forEach(l=>{if(l.unit&&l.unit!==p.general.ownUnit)nodes.add("unit:"+l.unit)});
+  const N=[...nodes];const depth={};N.forEach(n=>depth[n]=0);
+  for(let k=0;k<N.length;k++){let ch=false;E.forEach(x=>{const d=depth[x.from]+1;if(depth[x.to]<d&&d<N.length){depth[x.to]=d;ch=true}});if(!ch)break}
+  return{E,N,depth,me}}
+function treeSVG(p){const {E,N,depth,me}=treeData(p);
+  if(N.length<=1)return'<div class="empty">Link supply units (section 2) and add legs below: the whole chain is drawn here, from catch to destination.</div>';
+  const cols={};N.forEach(n=>{(cols[depth[n]]=cols[depth[n]]||[]).push(n)});const maxD=Math.max(...N.map(n=>depth[n]));const pos={};
+  const bary=n=>{const ps=E.filter(x=>x.to===n&&pos[x.from]!==undefined).map(x=>pos[x.from]);return ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:999};
+  for(let d=0;d<=maxD;d++){const c=cols[d]||[];if(d===0)c.sort((a,b)=>(refInfo(a).sub||"").localeCompare(refInfo(b).sub||""));else c.sort((a,b)=>bary(a)-bary(b));c.forEach((n,i)=>pos[n]=i)}
+  const NW=190,NH=56,CW=350,RG=22,TOP=40;const maxRows=Math.max(...Object.values(cols).map(c=>c.length));const H=TOP+maxRows*(NH+RG)+6;const W=24+maxD*CW+NW+24;
+  const xy=n=>{const c=cols[depth[n]];const colH=c.length*(NH+RG)-RG;const y0=TOP+(maxRows*(NH+RG)-RG-colH)/2;return{x:24+depth[n]*CW,y:y0+pos[n]*(NH+RG)}};
+  const pd=depth[me];
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Logistics tree from catch to destination"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--c-logistics)"/></marker></defs>`;
+  s+=`<rect x="${24+pd*CW-12}" y="6" width="${NW+24}" height="${H-12}" rx="12" fill="var(--c-processing)" opacity=".08"/>`;
+  for(let d=0;d<=maxD;d++){const kinds=[...new Set((cols[d]||[]).map(n=>refInfo(n).kind))];const side=d<pd?"UPSTREAM":d>pd?"DOWNSTREAM":"PRODUCER";
+    s+=`<text x="${24+d*CW}" y="16" font-size="10" letter-spacing=".08em" fill="var(--muted)" font-weight="600">${side}</text><text x="${24+d*CW}" y="30" font-size="11" fill="var(--ink)">${esc(trunc(kinds.slice(0,2).join(" / ")+(kinds.length>2?" …":""),34))}</text>`}
+  const outs=new Set(E.map(x=>x.from)),ins=new Set(E.map(x=>x.to));
+  const labels=[];
+  E.forEach(x=>{const a=xy(x.from),b=xy(x.to);const x1=a.x+NW,y1=a.y+NH/2,x2=b.x-2,y2=b.y+NH/2;const dx=Math.max(40,(x2-x1)/2);
+    const est=x.leg&&x.leg.src==="estimated";const col=x.implicit?"var(--c-fleet)":x.pref?"var(--c-logistics)":"var(--muted)";const w=x.pref?3:1.6;const dash=x.implicit?"2 4":est?"7 4":"";
+    s+=`<path d="M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:""} opacity="${x.pref||x.implicit?1:.75}" marker-end="url(#${x.pref?"ahp":"ah"})"/>`;
+    const bz=t=>{const u=1-t;return{x:u*u*u*x1+3*u*u*t*(x1+dx)+3*u*t*t*(x2-dx)+t*t*t*x2,y:u*u*u*y1+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y2}};
+    let t=0.05;while(t<0.95&&bz(t).x<x1+(CW-NW)/2)t+=0.01;const pt=bz(t);
+    let l1,l2;if(x.implicit){l1="transloaded";l2=""}else{const L=x.leg;l1=L&&(hasNum(L.km)||hasNum(L.h))?`${est?"≈ ":""}${hasNum(L.km)?fmt(L.km,0)+" km":"? km"} · ${hasNum(L.h)?fmt(L.h)+" h":"? h"}`:"km / h missing";l2=trunc((x.e.mode||"").split(" · ")[1]||x.e.mode||"",24)}
+    labels.push({x,cx:pt.x,cy:pt.y,l1,l2,w:Math.max(l1.length,l2.length)*6.1+12,h:l2?32:19})});
+  N.forEach(n=>{const {x,y}=xy(n);const info=refInfo(n);const isMe=n===me;const lonely=!isMe&&!outs.has(n)&&!ins.has(n);
+    s+=`<g data-goto="${esc(n)}" style="cursor:pointer"><title>${esc(info.label)} · ${esc(info.sub)}</title><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="8" fill="var(--surface)" stroke="${isMe?"var(--c-processing)":"var(--line)"}" stroke-width="${isMe?2:1}" ${lonely?'stroke-dasharray="4 3"':""}/><rect x="${x}" y="${y}" width="6" height="${NH}" rx="3" fill="${info.col}"/>
+      <text x="${x+16}" y="${y+23}" font-size="12.5" font-weight="600" fill="var(--ink)">${esc(trunc(info.label,24))}</text><text x="${x+16}" y="${y+41}" font-size="10.5" fill="var(--muted)">${esc(trunc(lonely?"no leg yet · "+info.sub:info.sub,31))}</text></g>`});
+  const placed=[];const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+  labels.forEach(L=>{let r={x:L.cx-L.w/2,y:L.cy-L.h/2,w:L.w,h:L.h};let k=0;while(placed.some(q=>hit(r,q))&&k<12){k++;r={...r,y:L.cy-L.h/2+(k%2?1:-1)*Math.ceil(k/2)*(L.h+4)}}placed.push(r);
+    s+=`<g ${L.x.implicit?"":`data-goto="edge:${L.x.i}"`} style="cursor:${L.x.implicit?"default":"pointer"}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="5" fill="var(--surface)" stroke="${L.x.pref?"var(--c-logistics)":L.x.implicit?"var(--c-fleet)":"var(--line)"}"/><text x="${r.x+r.w/2}" y="${r.y+13}" text-anchor="middle" font-size="11" font-family="IBM Plex Mono,monospace" font-weight="600" fill="var(--ink)">${esc(L.l1)}</text>${L.l2?`<text x="${r.x+r.w/2}" y="${r.y+26}" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(L.l2)}</text>`:""}</g>`});
+  return`<div class="tree">${s}</svg></div>`}
+function treeLegend(p){const {N}=treeData(p);const seen={};N.forEach(n=>{const i=refInfo(n);seen[i.kind==="Supply units"?i.sub:i.kind]=i.col});
+  return`<div class="legend" style="margin-top:10px">${Object.entries(seen).map(([k,c])=>`<span><i style="background:${c}"></i>${esc(k)}</span>`).join("")}<span><i style="background:var(--c-logistics);height:4px"></i>preferred leg</span><span><i style="background:var(--muted);height:2px"></i>other option</span><span>- - - estimated distance</span><span style="color:var(--c-fleet)">· · · transloaded</span></div>`}
+function srcPill(l){return l.src==="estimated"?'<span class="pill warn nodot">estimated</span>':(hasNum(l.km)||hasNum(l.h))?'<span class="pill ok nodot">entered</span>':'<span class="pill nodot">missing</span>'}
+function legBox(e){if(!e.from||!e.to||!e.mode)return'<small>Choose from, to and mode. Distance and time then come from the shared Routes register.</small>';
+  const l=legFor(e,false);if(!l)return'<small>Route not created yet.</small>';const ctx={o:l,c:"legs",d:l.id};const g=gmapsLink(l);const used=legUsage(l.id);
+  return`<div class="mapcard" style="grid-template-columns:1fr;gap:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:13px">Route (shared register)</b>${srcPill(l)}<small>used by ${used} producer leg${used===1?"":"s"}: changing km or h updates all of them</small></div><div class="grid">${fld({k:"km",l:"Distance",t:"num",u:"km"},"",ctx)}${fld({k:"h",l:"Travel time",t:"num",u:"h"},"",ctx)}${fld({k:"via",l:"Via / route notes",w:"w2"},"",ctx)}</div><div class="acts"><button type="button" class="btn sm" data-est="${l.id}">Estimate from coordinates</button>${g?`<a class="btn sm" target="_blank" rel="noopener" href="${g}">Check in Google Maps ↗</a>`:""}</div></div>`}
+function vLogistics(p){const s="--c-logistics";const lg=p.logistics;const cur=lg.currency||"USD";
+  const list=side=>lg.edges.map((e,i)=>({e,i})).filter(x=>(x.e.side||"up")===side);
+  const table=side=>{const L=list(side);if(!L.length)return`<div class="empty">No ${side==="up"?"upstream":"downstream"} leg yet.</div>`;
+    return`<div class="tbl-wrap"><table class="t"><thead><tr><th>From</th><th>To</th><th>Mode</th><th style="text-align:right">km</th><th style="text-align:right">h</th><th>Distance</th><th style="text-align:right">${side==="up"?"mt/day":"FCL/day"}</th><th style="text-align:right">Cost</th><th>Reliability</th></tr></thead><tbody>${L.map(({e,i})=>{const l=legFor(e,false);const fi=refInfo(e.from),ti=refInfo(e.to);const cap=side==="up"?num(e.vehicles)*num(e.capVehicle)*num(e.tripsDay):num(e.fclDay);
+      return`<tr class="${e.preferred==="yes"?"pref":""}"><td><a href="#" data-goto="edge:${i}">${fi?esc(fi.label):"—"}</a>${e.preferred==="yes"?' <span class="pill ok nodot" style="font-size:10.5px">preferred</span>':""}</td><td>${ti?esc(ti.label):"—"}</td><td>${esc(e.mode||"")}</td><td class="num" style="text-align:right">${l&&hasNum(l.km)?fmt(l.km,0):""}</td><td class="num" style="text-align:right">${l&&hasNum(l.h)?fmt(l.h):""}</td><td>${l?srcPill(l):""}</td><td class="num" style="text-align:right">${cap?fmt(cap,0):""}</td><td class="num" style="text-align:right">${e.cost?fmt(e.cost)+" "+cur:""}</td><td>${starsRO(e.risk)}</td></tr>`}).join("")}</tbody></table></div>`};
+  const items=side=>list(side).map(({e,i})=>{const l=legFor(e,false);const fi=refInfo(e.from),ti=refInfo(e.to);
+    return`<details class="item" id="edge_${i}" ${e._new?"open":""}><summary><span class="ttl">${fi?esc(fi.label):"?"} → ${ti?esc(ti.label):"?"}</span>${e.preferred==="yes"?'<span class="pill ok nodot">preferred</span>':""}<span class="muted">${esc(e.mode||"mode?")}</span><span class="sp"></span>${l&&(hasNum(l.km)||hasNum(l.h))?`<span class="pill tag nodot mono">${fmt(l.km,0)} km · ${fmt(l.h)} h</span>`:""}</summary><div class="body" style="--sec:var(${s})">${grid(side==="up"?E_UP:E_DOWN,"logistics.edges."+i)}${legBox(e)}${itemActs("logistics.edges."+i)}</div></details>`}).join("");
+  return grp("Logistics tree · all options",treeSVG(p)+treeLegend(p)+`<div style="margin-top:14px">${grid(LG_GEN,"logistics")}</div>`,s)
+   +grp("Upstream legs · catch → plant",table("up")+`<div class="items" style="margin-top:12px">${items("up")}</div>`,s,`<button type="button" class="btn sm" data-add="logistics.edges" data-side="up">+ Add upstream leg</button>`)
+   +grp("Downstream legs · plant → destination",table("down")+`<div class="items" style="margin-top:12px">${items("down")}</div><div class="sub-h" style="margin-top:16px;--sec:var(${s})">Plant-side export set-up</div><div style="margin-top:10px">${grid(LG_DGEN,"general")}</div>`,s,`<button type="button" class="btn sm" data-add="logistics.edges" data-side="down">+ Add downstream leg</button>`)
+   +grp("Other logistics notes",customKV("logistics",s),s)}
+
+/* ---------- register pages ---------- */
+function regHead(col,badges,title,sub,ids,side){return`<div class="hero" style="border-top-color:${col}"><div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${badges}</div><h2 style="margin-top:8px">${esc(title)}</h2><div class="sub">${sub}</div><div class="ids">${ids.filter(x=>x[1]).map(([k,v])=>`<div class="idk"><small class="muted">${k}</small><span>${esc(v)}</span></div>`).join("")}</div>${side[1]||""}</div><div style="min-width:230px;display:flex;flex-direction:column;gap:6px">${side[0]}</div></div>`}
+function vUnitPage(u){const s="--c-fleet";const used=unitUsage(u.id);
+  const side=`<small class="muted" style="text-transform:uppercase;letter-spacing:.08em;font-size:10.5px">Supplies</small>${used.length?used.map(p=>`<div><a href="#" data-goto="prod:${p.id}">${esc(p.general.legalName||"Producer")}</a><br><small>${esc(p.general.ownUnit===u.id?"This vessel is the producer":((arr(p.supply).find(l=>l.unit===u.id)||{}).relation||"linked"))}</small></div>`).join(""):'<div class="muted">No producer linked yet</div>'}`;
+  const sec=(t,defs)=>{const v=visU(defs,u);return v.length?grp(t,grid(v),s):""};if(isGen(u))u.__gen=1;
+  return regHead(ut(u).col,unitBadge(u)+licPill(u)+starsRO(u.trust),u.name||"Unnamed supply unit",[u.flag,u.owner].filter(Boolean).map(esc).join(" · ")||"Supply unit",[["IMO",u.imo],["MMSI",u.mmsi],["Call sign",u.callSign],["CFR",u.cfr],["Registration",u.regNo],["EU approval",u.euNo]],[side,aisLinks(u)])
+   +`<div class="panel" style="--sec:var(${s})">`+(!u.type?'<div class="banner">Choose the unit type first: the fields adapt to boats, fixed gear or fleet groups.</div>':"")
+   +sec("Identification",U_ID)+sec(has(u,"fixed")?"Fixed gear":has(u,"group")?"Fleet group":"Gear & technical",U_TECH)+sec("Capacity & preservation",U_CAP)+sec("Licence & fishing zones",U_LIC)+sec("Assessment",U_EVAL)+sec("Photos",U_PH)
+   +`<div class="acts" style="justify-content:flex-end"><button type="button" class="btn sm danger" data-delu="${u.id}">Delete supply unit</button></div></div>`}
+function vPlacePage(pl){const s="--c-logistics";const ref="place:"+pl.id;const us=placeUsage(ref);const col=PLACE_TYPES[pl.type]||"#7C879A";
+  const side=`<small class="muted" style="text-transform:uppercase;letter-spacing:.08em;font-size:10.5px">Used by</small>${us.ps.map(p=>`<div><a href="#" data-goto="prod:${p.id}">${esc(p.general.legalName||"Producer")}</a></div>`).join("")}${us.us.map(u=>`<div><a href="#" data-goto="unit:${u.id}">${esc(u.name||"unit")}</a> <small>${esc(u.type||"")}</small></div>`).join("")}${!us.ps.length&&!us.us.length?'<div class="muted">Not used yet</div>':""}`;
+  const legs=us.ls.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>From</th><th>To</th><th>Mode</th><th style="text-align:right">km</th><th style="text-align:right">h</th><th>Distance</th></tr></thead><tbody>${us.ls.map(l=>`<tr><td>${esc((refInfo(l.from)||{}).label||"")}</td><td>${esc((refInfo(l.to)||{}).label||"")}</td><td>${esc(l.mclass)}</td><td class="num" style="text-align:right">${hasNum(l.km)?fmt(l.km,0):""}</td><td class="num" style="text-align:right">${hasNum(l.h)?fmt(l.h):""}</td><td>${srcPill(l)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No route from or to this place yet.</div>';
+  return regHead(col,`<span class="pill tag" style="--sec:${col}">${esc(pl.type||"type not set")}</span>`,pl.name||"Unnamed place",[pl.region,pl.country].filter(Boolean).map(esc).join(", ")||"Place",[["UN/LOCODE",pl.locode],["Reefer plugs",pl.plugs]],[side,""])
+   +`<div class="panel" style="--sec:var(${s})">`+grp("Place",grid(PL_F)+`<div style="margin-top:12px">${mapCard(pl)}</div>`,s)+grp("Routes from / to this place",legs,s)
+   +`<div class="acts" style="justify-content:flex-end"><button type="button" class="btn sm danger" data-delpl="${pl.id}">Delete place</button></div></div>`}
+function nodeSel(l,k){const v=l[k];const prods=optGroup("Producers",Object.values(S.db.producers).map(x=>["prod:"+x.id,x.general.legalName||"Producer"]),v);const units=optGroup("Supply units",Object.values(S.db.units).map(u=>["unit:"+u.id,u.name||"(unnamed)"]),v);
+  return`<select aria-label="${k}" data-c="legs" data-d="${esc(l.id)}" data-p="${k}" style="min-width:170px"><option value="">—</option>${placeGroups(v)}${prods}${units}</select>`}
+function vLegsPage(){const s="--c-logistics";const ls=Object.values(S.db.legs).sort((a,b)=>((refInfo(a.from)||{}).label||"").localeCompare((refInfo(b.from)||{}).label||""));
+  const rows=ls.map(l=>{const g=gmapsLink(l);const used=legUsage(l.id);return`<tr><td>${nodeSel(l,"from")}</td><td>${nodeSel(l,"to")}</td><td><select aria-label="Mode class" data-c="legs" data-d="${esc(l.id)}" data-p="mclass">${["road","rail","sea","river","on site"].map(m=>`<option${m===l.mclass?" selected":""}>${m}</option>`).join("")}</select></td>
+    <td><input type="number" step="any" aria-label="km" data-c="legs" data-d="${esc(l.id)}" data-p="km" data-t="num" value="${l.km??""}" style="width:90px"></td><td><input type="number" step="any" aria-label="hours" data-c="legs" data-d="${esc(l.id)}" data-p="h" data-t="num" value="${l.h??""}" style="width:80px"></td><td>${srcPill(l)}</td><td class="num">${used}</td>
+    <td><div class="acts"><button type="button" class="btn sm" data-est="${l.id}">Estimate</button>${g?`<a class="btn sm" target="_blank" rel="noopener" href="${g}">Maps ↗</a>`:""}<button type="button" class="btn sm ghost danger" data-dell="${l.id}">delete</button></div></td></tr>`}).join("");
+  return`<div class="panel" style="--sec:var(${s})">${grp("Routes register",`<p class="muted" style="margin:0 0 12px;max-width:80ch">One record per pair of places and transport class, shared by every producer. Estimates use straight-line distance × a detour factor (road 1.3, rail 1.2, sea 1.15) and average speeds (road 55 km/h, rail 45 km/h, sea 10 kn). Check road legs in Google Maps and type the real values: they are then marked as entered.</p>${ls.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>From</th><th>To</th><th>Class</th><th>km</th><th>h</th><th>Distance</th><th>Used</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="empty">No route yet. Routes are created when you add legs on a producer card, or with “+ New route”.</div>'}`,s)}</div>`}
+function initials(n){return(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")}
+function avatar(c,cls=""){const col=DEPTS[c.dept]||"var(--c-contacts)";return c.photo?`<img class="av ${cls}" src="${c.photo}" alt="">`:`<span class="av ${cls}" style="--dc:${col}">${esc(initials(c.name))}</span>`}
+function orgChart(p){const cs=p.contacts;if(!cs.length)return'<div class="empty">Add contacts and set “Reports to” to build the organisation chart.</div>';
+  const ids=new Set(cs.map(c=>c.id));const kids={};cs.forEach(c=>{const r=ids.has(c.reportsTo)&&c.reportsTo!==c.id?c.reportsTo:"_root";(kids[r]=kids[r]||[]).push(c)});
+  const seen=new Set();const node=c=>{if(seen.has(c.id))return"";seen.add(c.id);const ch=(kids[c.id]||[]);
+    return`<li><div class="onode" style="--dc:${DEPTS[c.dept]||"var(--c-contacts)"}" data-open="${c.id}" tabindex="0">${avatar(c)}<b>${esc(c.name||"(unnamed)")}</b><small class="muted">${esc(c.title||"")}</small><small style="color:${DEPTS[c.dept]||"var(--muted)"}">${esc(c.dept||"")}</small><div style="margin-top:3px">${c.primary==="yes"?'<span class="pill ok nodot" style="font-size:10.5px">primary</span> ':""}${c.decision==="yes"?'<span class="pill warn nodot" style="font-size:10.5px">decides</span>':""}</div></div>${ch.length?`<ul>${ch.map(node).join("")}</ul>`:""}</li>`};
+  let roots=kids._root||[];let html=roots.map(node).join("");cs.filter(c=>!seen.has(c.id)).forEach(c=>html+=node(c));
+  return`<div class="org"><ul>${html}</ul></div><div class="legend" style="margin-top:6px">${Object.entries(DEPTS).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join("")}</div>`}
+function vContacts(p){const s="--c-contacts";
+  return grp("Organisation chart",orgChart(p),s)+grp("Contact list",`<div class="items">${p.contacts.map((c,i)=>`<details class="item" id="ct_${c.id}" ${c._new?"open":""}><summary>${avatar(c,"sm")}<span class="ttl">${esc(c.name||"New contact")}</span><span class="muted">${esc(c.title||"")}</span>${c.dept?`<span class="pill tag" style="--sec:${DEPTS[c.dept]}">${esc(c.dept)}</span>`:""}<span class="sp"></span>${starsRO(c.trust)}</summary><div class="body" style="--sec:var(${s})">
+     <div class="photo-in">${avatar(c)}<label class="btn sm" for="ph_${c.id}">Upload thumbnail</label><input type="file" accept="image/*" id="ph_${c.id}" data-photo="contacts.${i}" hidden>${c.photo?`<button type="button" class="btn sm ghost" data-p="contacts.${i}.photo" data-t="set" data-v="">remove photo</button>`:""}</div>
+     ${grid(C_F,"contacts."+i)}
+     <div class="acts">${c.email?`<a class="btn sm" href="mailto:${esc(c.email)}">Email ${esc(c.email)}</a>`:""}${c.whatsapp?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.whatsapp).replace(/\D/g,""))}">WhatsApp ↗</a>`:""}${c.wechat?`<span class="pill tag nodot">WeChat: ${esc(c.wechat)}</span>`:""}</div>
+     ${itemActs("contacts."+i)}</div></details>`).join("")||'<div class="empty">No contact yet.</div>'}</div>`,s,`<button type="button" class="btn sm" data-add="contacts">+ Add contact</button>`)}
+
+function stageChip(c,key){const x=c.st.find(s=>s.key===key);if(!x)return"";if(!x.app)return`<span class="pill">n/a</span>`;if(!x.day)return`<span class="pill">not entered</span>`;const isB=c.bott&&c.bott.key===key;return`<span class="pill ${isB?"bad":c.bott&&c.bott.day/x.day>.85?"warn":"ok"}">${fmt(x.day,0)} mt/day${isB?" · bottleneck":""}</span>`}
+function listBlock(arrPath,defs,titleF,addLabel,extraSum){const list=arr(getP(P(),arrPath));
+  return`<div class="items">${list.map((it,i)=>`<details class="item" ${it._new?"open":""}><summary><span class="ttl">${titleF(it,i)}</span><span class="sp"></span>${extraSum?extraSum(it):""}</summary><div class="body">${grid(defs,arrPath+"."+i)}${itemActs(arrPath+"."+i)}</div></details>`).join("")}</div><div style="margin-top:10px"><button type="button" class="btn sm" data-add="${arrPath}">+ ${addLabel}</button></div>`}
+function vProcessing(p){const s="--c-processing";const c=calc(p);const pr=p.processing;
+  const fz=c.st.find(x=>x.key==="freezing").units||[];
+  return capBlock(p)
+   +grp("Operating assumptions",grid(P_GLOB,"processing"),s)
+   +grp("① Unloading",grid(P_UNL,"processing.unloading"),s,stageChip(c,"unloading"))
+   +grp("② Transport to plant",grid(P_TRA,"processing.transport")+`<div class="calc" style="margin-top:12px">Computed: ${c.st[1].note}${c.st[1].mth?` → ${fmt(c.st[1].mth)} mt/h`:""}</div>${(()=>{const me="prod:"+p.id;const ups=arr(p.logistics.edges).filter(e=>e.to===me);const e=ups.find(x=>x.preferred==="yes")||ups[0];const u=e?{name:(refInfo(e.from)||{}).label,...((legFor(e,false))?{distKm:legFor(e,false).km,timeH:legFor(e,false).h}:{})}:null;return u?`<small style="display:block;margin-top:6px">Preferred leg into the plant (section 3): ${esc(u.name||u.from||"")}${u.distKm?" · "+fmt(u.distKm,0)+" km":""}${u.timeH?" · "+fmt(u.timeH)+" h one way":""}</small>`:""})()}`,s,stageChip(c,"transport"))
+   +grp("③ Holding before processing",listBlock("processing.holding",P_HOLD,h=>`${esc(h.type||"Holding unit")} <span class="muted">· ${num(h.qty)||1} × ${fmt(h.cap)} mt${h.temp!=null&&h.temp!==""?" · "+h.temp+" °C":""}</span>`,"Add holding unit"),s,`<span class="pill tag nodot">${fmt(c.hold,0)} mt buffer${c.holdH?" · "+fmt(c.holdH)+" h":""}</span>`)
+   +grp("④ Grading",grid(P_GRAD,"processing.grading"),s,stageChip(c,"grading"))
+   +grp("⑤ Cutting & gutting",grid(P_CUTG,"processing.cutting")+`<div class="sub-h" style="margin-top:14px">Machines and stations (cutting and / or gutting)</div>`+listBlock("processing.cutting.machines",P_MACH,m=>`${esc(m.type||"Machine")} <span class="muted">· ${esc(m.gutTech&&!/^None/.test(m.gutTech)?"gutting: "+m.gutTech.split(" (")[0].toLowerCase()+" · ":"")}${num(m.qty)||1} × ${fmt(m.cap)} mt/h</span>`,"Add machine / station"),s,stageChip(c,"cutting"))
+   +grp("⑥ Packing",listBlock("processing.packing",P_PACK,l=>`${esc(l.format||"Packing format")} <span class="muted">· ${esc(arr(l.tech).join(", ")||l.packType||"")} · ${num(l.qty)||1} × ${fmt(l.cap)} mt/h</span>`,"Add packing format"),s,stageChip(c,"packing"))
+   +grp("⑦ Freezing",listBlock("processing.freezers",P_FRZ,(f,i)=>`${esc(f.name||"Freezer")} <span class="muted">· ${esc(f.tech||"technology?")} · ${esc((f.mode||"").split(" ")[0])}</span>`,"Add freezing unit",f=>{const u=fz.find(x=>x.id===f.id);return u&&u.day?`<span class="pill tag nodot mono">${fmt(u.day,1)} mt/24h</span>`:""})
+     +(fz.length?`<div class="tbl-wrap" style="margin-top:12px"><table class="t"><thead><tr><th>Unit</th><th>Technology</th><th>Refrigerant</th><th>kW</th><th>Batch / rate</th><th>Cycle h</th><th>mt/24h</th></tr></thead><tbody>${fz.map(f=>`<tr><td>${esc(f.name||"")}${num(f.qty)>1?" ×"+f.qty:""}</td><td>${esc(f.tech||"")}</td><td>${esc(f.refr||"")}</td><td class="num">${f.kw?fmt(f.kw,0):""}</td><td class="num">${(f.mode||"").startsWith("Continuous")?fmt(f.rate)+" mt/h":fmt(f.batch,2)+" mt"}</td><td class="num">${(f.mode||"").startsWith("Continuous")?"cont.":fmt(num(f.freezeH)+num(f.handleH))}</td><td class="num"><b>${fmt(f.day,1)}</b></td></tr>`).join("")}</tbody></table></div>`:""),s,stageChip(c,"freezing"))
+   +grp("⑧ Cold storage",listBlock("processing.coldStores",P_COLD,r=>`${esc(r.name||"Cold room")} <span class="muted">· ${fmt(r.cap,0)} mt · ${r.setpoint!=null&&r.setpoint!==""?r.setpoint+" °C":"set-point?"}</span>`,"Add cold room"),s,`<span class="pill tag nodot">${fmt(c.cold,0)} mt · ${fmt(c.coldFcl,0)} FCL</span>`)
+   +grp("⑨ Container loading",grid(P_LOAD,"processing.loading"),s,stageChip(c,"loading"))
+   +grp("Other processing notes",customKV("processing",s),s)}
+
+function qcRow(path,label,o){const st=o.s||"";return`<tr><td>${label}</td><td><div class="seg" role="group" aria-label="${esc(typeof label==="string"?label:"status")}">${[["yes","Available","y"],["partial","Partial","p"],["no","Missing","n"],["na","N/A","x"]].map(([v,l,cl])=>`<button type="button" class="${cl} ${st===v?"on":""}" data-p="${path}.s" data-t="set" data-v="${v}">${l}</button>`).join("")}</div></td><td><input aria-label="Reference" data-p="${path}.ref" value="${esc(o.ref)}" placeholder="Doc ref."></td><td><input type="date" aria-label="Date" data-p="${path}.date" value="${esc(o.date)}"></td><td><input aria-label="Comment" data-p="${path}.note" value="${esc(o.note)}"></td></tr>`}
+const LOTCOL=["#2567CF","#D46A12","#2E8B57","#7A4FD0","#C2364A","#0B8A8F","#9A6B3C","#B7790B"];
+function lotDecode(lot){const segs=arr(lot.segments);if(!segs.length)return'<div class="empty">Add the segments of the lot code (e.g. plant code, year, Julian day, line, freezer) to show how it decodes.</div>';
+  return`<div class="lot" aria-label="Decoded lot number">${segs.map((s,i)=>`<span style="--lc:${LOTCOL[i%8]}">${esc(s.code||"?")}</span>`).join("")}</div><div class="lotleg">${segs.map((s,i)=>`<span style="--lc:${LOTCOL[i%8]}"><i></i><b class="mono">${esc(s.code||"?")}</b> — ${esc(s.meaning||"")}</span>`).join("")}</div>`}
+function vQC(p){const s="--c-qc";const qc=p.qc;const sc=qcScore(p);
+  const counts={yes:0,partial:0,no:0,na:0,"":0};QC_DOCS.forEach(([_,ds])=>ds.forEach(([k])=>counts[(qc.docs[k]||{}).s||""]++));arr(qc.extra).forEach(x=>counts[x.s||""]++);
+  const tot=Object.values(counts).reduce((a,b)=>a+b,0)||1;
+  const bar=`<div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 8px">${[["yes","var(--ok)"],["partial","var(--warn)"],["no","var(--bad)"],["na","var(--na)"],["","var(--na-bg)"]].map(([k,c])=>`<div style="width:${counts[k]/tot*100}%;background:${c}" title="${k||"not checked"}: ${counts[k]}"></div>`).join("")}</div><div class="legend"><span><i style="background:var(--ok)"></i>Available ${counts.yes}</span><span><i style="background:var(--warn)"></i>Partial ${counts.partial}</span><span><i style="background:var(--bad)"></i>Missing ${counts.no}</span><span><i style="background:var(--na)"></i>N/A ${counts.na}</span><span><i style="background:var(--na-bg)"></i>Not checked ${counts[""]}</span><span style="margin-left:auto;font-weight:600;color:var(--ink)">${Math.round(sc*100)} % complete</span></div>`;
+  const rows=QC_DOCS.map(([cat,ds])=>`<tr class="cat"><td colspan="5">${cat}</td></tr>`+ds.map(([k,l])=>qcRow("qc.docs."+k,esc(l),qc.docs[k]||{})).join("")).join("")
+    +(arr(qc.extra).length?`<tr class="cat"><td colspan="5">Producer-specific documents</td></tr>`+qc.extra.map((x,i)=>qcRow("qc.extra."+i,`<input aria-label="Document name" data-p="qc.extra.${i}.name" value="${esc(x.name)}" placeholder="Document name"> <button type="button" class="btn ghost sm danger" data-del="qc.extra.${i}">remove</button>`,x)).join(""):"");
+  return grp("Internal QC documentation checklist",bar+`<div class="tbl-wrap" style="margin-top:12px"><table class="t"><thead><tr><th>Document</th><th>Status</th><th>Reference</th><th>Date</th><th>Comment</th></tr></thead><tbody>${rows}</tbody></table></div>`,s,`<button type="button" class="btn sm" data-add="qc.extra">+ Add document</button>`)
+   +grp("Lot number coding",`<div class="grid">${fld({k:"example",l:"Example lot number as printed",w:"w2",m:1},"qc.lot")}${fld({k:"where",l:"Where it is printed",h:"carton, inner bag, label…"},"qc.lot")}</div>
+     <div style="margin-top:12px">${lotDecode(qc.lot)}</div>
+     <div class="sub-h" style="margin-top:16px">Segments, left to right</div>
+     <div class="tbl-wrap" style="margin-top:8px"><table class="t"><thead><tr><th style="width:40px"></th><th>Characters</th><th>Meaning</th><th>Example values</th><th></th></tr></thead><tbody>${arr(qc.lot.segments).map((g,i)=>`<tr><td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${LOTCOL[i%8]}"></span></td><td><input class="mono" aria-label="Characters" data-p="qc.lot.segments.${i}.code" value="${esc(g.code)}"></td><td><input aria-label="Meaning" data-p="qc.lot.segments.${i}.meaning" value="${esc(g.meaning)}"></td><td><input aria-label="Values" data-p="qc.lot.segments.${i}.values" value="${esc(g.values)}"></td><td><button type="button" class="btn ghost sm danger" data-del="qc.lot.segments.${i}">remove</button></td></tr>`).join("")}</tbody></table></div>
+     <div style="margin-top:8px"><button type="button" class="btn sm" data-add="qc.lot.segments">+ Add segment</button></div>
+     <div class="grid" style="margin-top:12px">${fld({k:"explain",l:"Full explanation of the lot system",t:"ta",w:"wf",h:"What one lot represents (one vessel landing, one day, one freezer batch…)"},"qc.lot")}</div>`,s)
+   +grp("Traceability",grid(QC_TRACE,"qc.trace"),s)}
+
+function vAudits(p){const s="--c-audits";const as=[...p.audits].map((a,i)=>({...a,_i:i})).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const last=as[0];
+  const resCl=r=>r==="Pass"?"ok":r==="Conditional pass"||r==="Pending report"?"warn":r==="Fail"?"bad":"";
+  const top=last?`<div class="kpis">
+     <div class="kpi" style="--sec:var(${s})"><small class="muted">Last audit</small><b>${esc(last.date||"—")}</b><span>${esc(last.type||"")}${last.org?" · "+esc(last.org):""}</span></div>
+     <div class="kpi" style="--sec:var(${s})"><small class="muted">Result</small><b>${esc(last.score||"—")}</b><span>${last.result?`<span class="pill ${resCl(last.result)}">${esc(last.result)}</span>`:""}</span></div>
+     <div class="kpi" style="--sec:var(${s})"><small class="muted">Non-conformities</small><b><span style="color:var(--bad)">${num(last.critical)}</span> · <span style="color:var(--warn)">${num(last.major)}</span> · ${num(last.minor)}</b><span>critical · major · minor</span></div>
+     <div class="kpi" style="--sec:var(${s})"><small class="muted">Next audit due</small><b>${esc(last.nextDue||"—")}</b><span>${last.nextDue?expiryPill(last.nextDue).replace("Valid → ","due ").replace("Expired","Overdue since"):""} ${last.capa?`<span class="pill ${last.capa==="Closed"?"ok":last.capa==="Overdue"?"bad":"warn"}">CAPA ${esc(last.capa.toLowerCase())}</span>`:""}</span></div></div>`
+    :'<div class="empty">No audit recorded yet. This section will hold every audit with its result, non-conformities and follow-up.</div>';
+  return grp("Audit summary",top,s)+grp("Audit history",`<div class="items">${as.map(a=>`<details class="item" ${a._new?"open":""}><summary><span class="ttl mono">${esc(a.date||"date?")}</span><span>${esc(a.type||"Audit")}</span><span class="muted">${esc(a.auditor||"")}</span><span class="sp"></span>${a.score?`<b class="mono">${esc(a.score)}</b>`:""}${a.result?`<span class="pill ${resCl(a.result)}">${esc(a.result)}</span>`:""}</summary><div class="body" style="--sec:var(${s})">${grid(A_F,"audits."+a._i)}${itemActs("audits."+a._i)}</div></details>`).join("")}</div>`,s,`<button type="button" class="btn sm" data-add="audits">+ Add audit</button>`)}
+
+const VIEWS={overview:vOverview,general:vGeneral,fleet:vSupply,logistics:vLogistics,contacts:vContacts,processing:vProcessing,qc:vQC,audits:vAudits};
+
+/* ---------- photos (VGA by default, HD on request) ---------- */
+let ASSETS=null;
+/* standalone app: photos live in this device's IndexedDB */
+const LOCALBLOB={urls:{}};
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("denis-card-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("blobs");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbTx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction("blobs",mode);const out=fn(tx.objectStore("blobs"));tx.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);tx.onerror=()=>rej(tx.error)})}
+async function idbPreload(){const d=await idb();await new Promise((res,rej)=>{const tx=d.transaction("blobs","readonly");const cur=tx.objectStore("blobs").openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){LOCALBLOB.urls[c.key]=URL.createObjectURL(c.value);c.continue()}};tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+const LocalAssets={async upload(blob){const id="p"+uid()+uid();await idbTx("readwrite",s=>s.put(blob,id));LOCALBLOB.urls[id]=URL.createObjectURL(blob);return{id,url:LOCALBLOB.urls[id],sizeBytes:blob.size,contentType:blob.type}},
+  async delete(id){await idbTx("readwrite",s=>s.delete(id));if(LOCALBLOB.urls[id]){URL.revokeObjectURL(LOCALBLOB.urls[id]);delete LOCALBLOB.urls[id]}return{deleted:true}},
+  async list(){return{assets:Object.keys(LOCALBLOB.urls).map(id=>({id})),usage:{}}}};
+function phSrc(ph){return ph.src||LOCALBLOB.urls[ph.id]||("/_blob/"+ph.id)}
+function canPhoto(){return S.mode!=="db"||!!ASSETS}
+function askRes(n){return new Promise(res=>{if(S.photoRes){res(S.photoRes==="hd");return}
+  const m=document.createElement("div");m.className="modal";m.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Photo resolution"><h3 style="font-size:17px">Photo resolution</h3><p style="margin:0">${n>1?n+" photos":"1 photo"}. VGA (640 px) keeps the card light and is enough for most records. Choose HD (1920 px) only when details must stay readable: nameplates, labels, damage, documents.</p><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="remRes"> Use this choice for the rest of this session</label><div class="acts" style="justify-content:flex-end"><button type="button" class="btn" data-r="cancel">Cancel</button><button type="button" class="btn" data-r="hd">HD record</button><button type="button" class="btn pri" data-r="vga">VGA (recommended)</button></div></div>`;
+  document.body.appendChild(m);m.querySelector("[data-r=vga]").focus();
+  m.onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=b.dataset.r;if(r!=="cancel"&&m.querySelector("#remRes").checked)S.photoRes=r;m.remove();res(r==="cancel"?null:r==="hd")}})}
+async function resizeImg(file,max,q){let src;try{src=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){src=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(file)})}
+  let w=src.width,h=src.height;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(src,0,0,w,h);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",q));return{blob,w,h,dataUrl:()=>cv.toDataURL("image/jpeg",q)}}
+async function ingestPhotos(files,T,path){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name));if(!files.length)return;
+  const hd=await askRes(files.length);if(hd===null)return;let n=0;
+  for(const f of files){n++;toast(`Saving photo ${n} of ${files.length}…`);try{
+      let rec;if(ASSETS){const r=await resizeImg(f,hd?1920:640,hd?.85:.78);let up;try{up=await ASSETS.upload(r.blob,{type:"image/jpeg"})}catch(e){if(e&&e.code==="store_unavailable"){await new Promise(x=>setTimeout(x,1200));up=await ASSETS.upload(r.blob,{type:"image/jpeg"})}else throw e}
+        rec={id:up.id,w:r.w,h:r.h,hd:!!hd,kb:Math.round(up.sizeBytes/1024),at:Date.now()}}
+      else{const r=await resizeImg(f,hd?960:320,.6);rec={src:r.dataUrl(),w:r.w,h:r.h,hd:!!hd,at:Date.now(),local:true}}
+      const a=arr(getP(T.o,path)).slice();a.push(rec);setP(T.o,path,a);touch(T.c,T.d);softRender()}
+    catch(e){toast("Photo not saved: "+((e&&(e.code||e.message))||"error"));break}}}
+function photoUsed(id){return COLS.some(c=>Object.values(S.db[c]).some(o=>JSON.stringify(o).includes(id)))}
+function lightbox(T,path,i){const a=arr(getP(T.o,path));const ph=a[i];if(!ph)return;const m=document.createElement("div");m.className="modal lb";
+  m.innerHTML=`<div class="lbbox" role="dialog" aria-modal="true" aria-label="Photo"><img src="${esc(phSrc(ph))}" alt="${esc(ph.cap||"photo")}"><div class="fld"><label for="lbcap">Caption</label><input id="lbcap" value="${esc(ph.cap||"")}" placeholder="What does this show?"></div><small class="muted">${i+1} of ${a.length} · ${ph.w||"?"}×${ph.h||"?"} px${ph.kb?" · "+ph.kb+" KB":""} · ${ph.hd?"HD":"VGA"}</small><div class="acts" style="justify-content:space-between"><button type="button" class="btn danger" data-x="del">Delete photo</button><div class="acts">${i>0?'<button type="button" class="btn" data-x="prev" aria-label="Previous">←</button>':""}${i<a.length-1?'<button type="button" class="btn" data-x="next" aria-label="Next">→</button>':""}<button type="button" class="btn pri" data-x="close">Close</button></div></div></div>`;
+  document.body.appendChild(m);
+  const save=()=>{const v=m.querySelector("#lbcap").value.trim();if(v!==(ph.cap||"")){ph.cap=v;touch(T.c,T.d)}};
+  m.onclick=ev=>{const b=ev.target.closest("[data-x]");if(ev.target===m){save();m.remove();softRender();return}if(!b)return;const x=b.dataset.x;save();
+    if(x==="close"){m.remove();softRender()}else if(x==="prev"||x==="next"){m.remove();lightbox(T,path,i+(x==="next"?1:-1))}
+    else if(x==="del"){m.remove();confirmBox("Delete this photo?",async()=>{const a2=arr(getP(T.o,path)).slice();const gone=a2.splice(i,1)[0];setP(T.o,path,a2);touch(T.c,T.d);render();
+      if(gone&&gone.id&&ASSETS&&!photoUsed(gone.id)){try{await ASSETS.delete(gone.id)}catch(e){}}})}}}
+
+/* ---------- coordinates from anything a phone can paste ---------- */
+function parseMaps(s){s=String(s||"").trim();if(!s)return null;
+  const pats=[/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/,/[?&](?:q|query|ll|destination|center|daddr)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i,/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,/\/(-?\d{1,2}\.\d+),\+?(-?\d{1,3}\.\d+)/,/(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/];
+  for(const p of pats){const m=s.match(p);if(m){const la=+m[1],lo=+m[2];if(Math.abs(la)<=90&&Math.abs(lo)<=180)return{lat:la,lng:lo}}}
+  const dms=/(\d{1,2})\s*°\s*(\d{1,2})\s*['′]\s*([\d.]+)\s*(?:"|″|'')?\s*([NS])[\s,]+(\d{1,3})\s*°\s*(\d{1,2})\s*['′]\s*([\d.]+)\s*(?:"|″|'')?\s*([EW])/i;const d=s.match(dms);
+  if(d){const la=(+d[1]+d[2]/60+d[3]/3600)*(/s/i.test(d[4])?-1:1),lo=(+d[5]+d[6]/60+d[7]/3600)*(/w/i.test(d[8])?-1:1);return{lat:Math.round(la*1e6)/1e6,lng:Math.round(lo*1e6)/1e6}}
+  const dm=/(\d{1,2})\s*°\s*([\d.]+)\s*['′]?\s*([NS])[\s,]+(\d{1,3})\s*°\s*([\d.]+)\s*['′]?\s*([EW])/i;const e=s.match(dm);
+  if(e){return{lat:Math.round((+e[1]+e[2]/60)*(/s/i.test(e[3])?-1:1)*1e6)/1e6,lng:Math.round((+e[4]+e[5]/60)*(/w/i.test(e[6])?-1:1)*1e6)/1e6}}
+  return null}
+const SHORTLINK=/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)/i;
+function coordHelp(){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div role="dialog" aria-modal="true"><h3 style="font-size:17px">This is a short link</h3><p style="margin:0">Short Google Maps links (maps.app.goo.gl) don't contain the coordinates, and this page can't open them to find out. On your phone:</p><ol style="margin:0;padding-left:20px;line-height:1.6"><li>In Google Maps, <b>long-press</b> the exact spot to drop a pin.</li><li>The coordinates appear in the search bar (e.g. <span class="mono">23.7136, -15.9355</span>). Tap them, or swipe up and tap the coordinates line, to copy.</li><li>Paste them here. Degrees-minutes-seconds such as <span class="mono">23°42'49"N 15°56'08"W</span> work too.</li></ol><div class="acts" style="justify-content:flex-end"><button type="button" class="btn pri" data-x>OK</button></div></div>`;document.body.appendChild(m);m.querySelector("[data-x]").onclick=()=>m.remove()}
+
+/* ---------- PDF export with embedded JSON ---------- */
+const STANDALONE=!(window.claude&&typeof window.claude.use==="function");
+const APP_VERSION="3.0.0";
+const LIBS=STANDALONE?{jspdf:"vendor/jspdf.umd.min.js",autotable:"vendor/jspdf.plugin.autotable.min.js",pdflib:"vendor/pdf-lib.min.js"}:{jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",autotable:"https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",pdflib:"https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"};
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[data-src="${src}"]`)){res();return}const s=document.createElement("script");s.src=src;s.dataset.src=src;s.onload=res;s.onerror=()=>rej(new Error("Could not load the PDF library"));document.head.appendChild(s)})}
+const LIGHT={"--bg":"#F3F5F9","--surface":"#FFFFFF","--surface2":"#F7F9FC","--ink":"#152033","--muted":"#5D6B82","--line":"#DCE2EC","--accent":"#2567CF","--c-general":"#2567CF","--c-fleet":"#0B8A8F","--c-contacts":"#7A4FD0","--c-processing":"#D46A12","--c-qc":"#2E8B57","--c-audits":"#C2364A","--c-overview":"#152033","--c-logistics":"#B8407C","--ok":"#1F8A4C","--warn":"#B7790B","--bad":"#C62E3A","--na":"#7C879A","--na-bg":"#ECEFF4","--ok-bg":"#E3F4EA","--warn-bg":"#FCF1D9","--bad-bg":"#FBE4E6"};
+const hex2rgb=h=>{h=h.replace("#","");return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+function pdfT(s){return String(s??"").replace(/→/g,"->").replace(/←/g,"<-").replace(/≈/g,"~").replace(/[–—]/g,"-").replace(/[′‘’]/g,"'").replace(/[″“”]/g,'"').replace(/★/g,"*").replace(/[◀▸]/g,"").replace(/…/g,"...").replace(/±/g,"+/-").replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF€•]/g,"")}
+function monthsText(a){a=Array.isArray(a)?a:[];const N=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];const pk=N.filter((m,i)=>a[i]==2),lo=N.filter((m,i)=>a[i]==1);return[pk.length?"Peak: "+pk.join(" "):"",lo.length?"Low: "+lo.join(" "):""].filter(Boolean).join(" | ")}
+function valText(d,v,o,root){if(v===undefined||v===null||v==="")return"";
+  switch(d.t){case"months":return monthsText(v);case"stars":return +v?v+"/5":"";case"yn":return v==="yes"?"Yes":v==="no"?"No":"";
+    case"multi":case"tags":return arr(v).join(", ");case"photos":return arr(v).length?arr(v).length+" photo(s)":"";case"mdet":return arr(v).map(x=>x.type).join(", ");
+    case"pref":case"node":return (refInfo(v)||{}).label||"";case"uref":return (S.db.units[v]||{}).name||"";case"umulti":return arr(v).map(x=>(S.db.units[x]||{}).name).filter(Boolean).join(", ");
+    case"ref":{const c=arr(root.contacts).find(x=>x.id===v);return c?c.name:""}
+    case"num":return fmt(v,2)+(d.u?" "+d.u.replace("¤",(root.logistics&&root.logistics.currency)||"USD"):"");
+    default:return Array.isArray(v)?v.join(", "):String(v)}}
+function kvRows(defs,o,root){const r=[];defs.forEach(d=>{if(d.t==="photos"||d.t==="mdet")return;let v;if(d.t==="calc"){v=String(d.f(root,o)).replace(/<[^>]+>/g,"");if(v==="—")v=""}else v=valText(d,o?o[d.k]:undefined,o,root);if(v)r.push([d.l,v])});return r}
+async function svgToPng(svgHtml,scale=2){let s=svgHtml.slice(svgHtml.indexOf("<svg"),svgHtml.lastIndexOf("</svg>")+6);if(!s)return null;
+  s=s.replace(/var\((--[\w-]+)\)/g,(m,k)=>LIGHT[k]||"#888888").replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif" ').replace(/&nbsp;/g," ").replace(/&(?!(?:#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos);)/gi,"&amp;");
+  const vb=(s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)||[]);const W=+vb[1]||800,H=+vb[2]||400;
+  const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error("chart render"));i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)});
+  const cv=document.createElement("canvas");cv.width=W*scale;cv.height=H*scale;const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);return{data:cv.toDataURL("image/png"),w:W,h:H}}
+async function photoData(ph){if(ph.src)return ph.src;const r=await fetch(phSrc(ph));if(!r.ok)throw new Error("photo");const b=await r.blob();return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}
+function bundleFor(p){const units=new Set(),places=new Set(),legs=new Set();
+  const addRef=r=>{if(!r)return;const i=r.indexOf(":");const k=r.slice(0,i),id=r.slice(i+1);if(k==="unit")units.add(id);else if(k==="place")places.add(id)};
+  arr(p.supply).forEach(l=>{if(l.unit)units.add(l.unit);arr(l.receivesFrom).forEach(x=>units.add(x))});if(p.general.ownUnit)units.add(p.general.ownUnit);
+  arr(p.logistics.edges).forEach(e=>{addRef(e.from);addRef(e.to);const l=legFor(e,false);if(l)legs.add(l.id)});
+  units.forEach(id=>{const u=S.db.units[id];if(u)["home","site","landingSite","ground"].forEach(f=>addRef(u[f]))});
+  return{format:"denis-producer-card",version:3,exported:new Date().toISOString(),producer:clean(p),units:[...units].map(id=>S.db.units[id]).filter(Boolean).map(clean),places:[...places].map(id=>S.db.places[id]).filter(Boolean).map(clean),legs:[...legs].map(id=>S.db.legs[id]).filter(Boolean).map(clean)}}
+function photoList(p){const L=[];const add=(a,lab)=>arr(a).forEach(ph=>L.push({ph,lab:lab+(ph.cap?" - "+ph.cap:"")}));const pr=p.processing;
+  add(p.general.photos,"Site");arr(p.products).forEach(x=>add(x.photos,"Product · "+(x.species||"")));
+  arr(pr.unloading.methods).forEach(x=>add(x.photos,"Unloading · "+x.type));arr(pr.transport.modes).forEach(x=>add(x.photos,"Transport · "+x.type));
+  arr(pr.holding).forEach(x=>add(x.photos,"Holding · "+(x.type||"")));arr(pr.grading.types).forEach(x=>add(x.photos,"Grading · "+x.type));
+  arr(pr.cutting.machines).forEach(x=>add(x.photos,"Cutting & gutting · "+(x.type||"")));arr(pr.packing).forEach(x=>add(x.photos,"Packing · "+(x.format||"")));
+  arr(pr.freezers).forEach(x=>add(x.photos,"Freezing · "+(x.name||x.tech||"")));arr(pr.coldStores).forEach(x=>add(x.photos,"Cold storage · "+(x.name||"")));add(pr.loading.photos,"Container loading");
+  arr(p.logistics.edges).forEach(e=>add(e.photos,"Leg · "+((refInfo(e.from)||{}).label||"")+" -> "+((refInfo(e.to)||{}).label||"")));
+  const seen=new Set();arr(p.supply).forEach(l=>{const u=S.db.units[l.unit];if(u&&!seen.has(u.id)){seen.add(u.id);add(u.photos,"Supply unit · "+(u.name||""))}});
+  return L}
+let PDF_BUSY=false;
+async function exportPDF(p){if(PDF_BUSY)return;PDF_BUSY=true;toast("Building the PDF…");
+  try{await loadScript(LIBS.jspdf);await loadScript(LIBS.autotable);await loadScript(LIBS.pdflib);
+    const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",compress:true});const PW=210,PH=297,M=14;let y=0;const g=p.general;const c=calc(p);const cur=p.logistics.currency||"USD";
+    const BLUE=hex2rgb(LIGHT["--accent"]),INK=hex2rgb(LIGHT["--ink"]),MUT=hex2rgb(LIGHT["--muted"]);
+    const name=pdfT(g.legalName||"Unnamed producer");
+    const head=()=>{doc.setFillColor(...BLUE);doc.rect(0,0,doc.internal.pageSize.getWidth(),11,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(9.5);doc.text("DENIS",M,7.2);doc.setLineWidth(.35);doc.setDrawColor(255);doc.line(M-.6,5.9,M+1.6,5.9);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text(pdfT("Producer identity card · "+name).slice(0,95),M+14,7.2);doc.setTextColor(...INK)};
+    const need=h=>{if(y+h>PH-16){doc.addPage();head();y=18}};
+    const H2=(t,col)=>{need(16);const rgb=hex2rgb(col);doc.setFillColor(...rgb);doc.rect(M,y,3,7,"F");doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(...INK);doc.text(pdfT(t),M+6,y+5.6);y+=11};
+    const H3=t=>{need(10);doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(...MUT);doc.text(pdfT(t).toUpperCase(),M,y+4);doc.setTextColor(...INK);y+=6.5};
+    const tbl=(headRow,body,col,opts={})=>{if(!body.length)return;doc.autoTable({startY:y,head:headRow?[headRow.map(pdfT)]:undefined,body:body.map(r=>r.map(x=>pdfT(x))),theme:"grid",margin:{left:M,right:M,top:16},
+        styles:{fontSize:8,cellPadding:1.5,overflow:"linebreak",lineColor:[220,226,236],lineWidth:.15,textColor:INK},headStyles:{fillColor:hex2rgb(col),textColor:255,fontStyle:"bold"},alternateRowStyles:{fillColor:[247,249,252]},didDrawPage:d=>{if(d.pageNumber>1)head()},...opts});y=doc.lastAutoTable.finalY+6};
+    const kv=(rows,col)=>{if(!rows.length)return;const body=[];for(let i=0;i<rows.length;i+=2)body.push([rows[i][0],rows[i][1],rows[i+1]?rows[i+1][0]:"",rows[i+1]?rows[i+1][1]:""]);
+      tbl(null,body,col,{columnStyles:{0:{fontStyle:"bold",textColor:MUT,cellWidth:32},1:{cellWidth:59},2:{fontStyle:"bold",textColor:MUT,cellWidth:32},3:{cellWidth:59}}})};
+    const img=async(svg,maxW,maxH)=>{const r=await svgToPng(svg);if(!r)return;let w=maxW,h=w*r.h/r.w;if(h>maxH){h=maxH;w=h*r.w/r.h}need(h+4);doc.addImage(r.data,"PNG",M,y,w,h);y+=h+5};
+    /* cover */
+    doc.setFillColor(...BLUE);doc.rect(0,0,PW,40,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(26);doc.text("DENIS",M,19);doc.setLineWidth(1);doc.setDrawColor(255);doc.line(M-1.2,15.2,M+4.2,15.2);
+    doc.setFont("helvetica","normal");doc.setFontSize(6.5);doc.setCharSpace(1.2);doc.text(pdfT("MAISON FONDÉE EN 1862"),M,25);doc.setCharSpace(0);
+    doc.setFontSize(10);doc.text("PRODUCER IDENTITY CARD",PW-M,15,{align:"right"});doc.setFontSize(8);doc.text("Generated "+new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}),PW-M,21,{align:"right"});
+    if(p.meta.sample){doc.setFontSize(8);doc.text("SAMPLE DATA",PW-M,27,{align:"right"})}
+    doc.setTextColor(...INK);y=52;doc.setFont("helvetica","bold");doc.setFontSize(18);const nl=doc.splitTextToSize(name,PW-2*M);doc.text(nl,M,y);y+=nl.length*7.5;
+    doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(...MUT);doc.text(pdfT([g.tradeName,[g.city,g.country].filter(Boolean).join(", "),g.founded?"est. "+g.founded:""].filter(Boolean).join(" · ")),M,y);y+=7;doc.setTextColor(...INK);
+    const st=g.status||"No status";const stc={ok:LIGHT["--ok"],warn:LIGHT["--warn"],bad:LIGHT["--bad"]}[STATUS[st]]||LIGHT["--na"];doc.setFillColor(...hex2rgb(stc));doc.roundedRect(M,y-4,doc.getTextWidth(st)*0.95+8,6.5,3,3,"F");doc.setTextColor(255);doc.setFontSize(8.5);doc.text(pdfT(st),M+4,y+.6);doc.setTextColor(...INK);y+=8;
+    kv([["DENIS code",g.denisCode],["EU approval",g.euApproval],["National approval",g.nationalApproval],["China GACC",g.gacc],["Establishment",arr(g.estType).join(", ")],["Producer vessel",g.ownUnit?(S.db.units[g.ownUnit]||{}).name:""],["Employees",g.employeesPerm?(g.employeesPerm+(g.employeesSeason?" / "+g.employeesSeason+" peak":"")):""],["Overall trust",g.trust?g.trust+"/5":""]].filter(r=>r[1]),LIGHT["--c-general"]);
+    /* KPI boxes */
+    const qc=qcScore(p);const lastA=[...p.audits].sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];
+    const K=[["Throughput",c.bott?fmt(c.bott.day,0)+" mt/day":"-",c.bott?"limited by "+c.bott.label.toLowerCase():"",LIGHT["--c-processing"]],["Freezing",c.fz?fmt(c.fz,0)+" mt/24h":"-","",LIGHT["--c-processing"]],["Cold storage",c.cold?fmt(c.cold,0)+" mt":"-",c.coldDays?fmt(c.coldDays)+" days of output":"",LIGHT["--c-processing"]],["Supply units",String(p.supply.length),c.supply?fmt(c.supply,0)+" mt/day potential":"",LIGHT["--c-fleet"]],["QC documents",Math.round(qc*100)+" %","available",LIGHT["--c-qc"]],["Last audit",lastA?(lastA.score||lastA.result||"-"):"-",lastA?(lastA.date||""):"",LIGHT["--c-audits"]]];
+    need(26);const bw=(PW-2*M-5*3)/6;K.forEach((k,i)=>{const x=M+i*(bw+3);doc.setDrawColor(220,226,236);doc.setLineWidth(.2);doc.rect(x,y,bw,21);doc.setFillColor(...hex2rgb(k[3]));doc.rect(x,y,bw,1.2,"F");doc.setFontSize(6.5);doc.setTextColor(...MUT);doc.text(pdfT(k[0]).toUpperCase(),x+2,y+5.5);doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(...INK);doc.text(pdfT(k[1]),x+2,y+12);doc.setFont("helvetica","normal");doc.setFontSize(6.5);doc.setTextColor(...MUT);doc.text(doc.splitTextToSize(pdfT(k[2]),bw-4).slice(0,2),x+2,y+16.5)});doc.setTextColor(...INK);y+=27;
+    /* completeness */
+    const comp=completeness(p);H3("Card completeness");doc.setFont("helvetica","normal");TABNAMES.slice(1).forEach(([k,n],i)=>{const col=i%2,row=Math.floor(i/2);const x=M+col*93,yy=y+row*7;doc.setFontSize(8);doc.setTextColor(...INK);doc.text(pdfT(n.replace(/^\d · /,"")),x,yy+3);doc.setFillColor(236,239,244);doc.rect(x+34,yy+.6,40,3,"F");doc.setFillColor(...hex2rgb(LIGHT[SEC[k]]||"#888888"));doc.rect(x+34,yy+.6,40*Math.min(1,comp[k]||0),3,"F");doc.setTextColor(...MUT);doc.text(Math.round((comp[k]||0)*100)+"%",x+76,yy+3)});doc.setTextColor(...INK);y+=Math.ceil((TABNAMES.length-1)/2)*7+4;
+    /* 1 general */
+    doc.addPage();head();y=18;const GC=LIGHT["--c-general"];H2("1 · General",GC);
+    H3("Identity");kv(kvRows(G_ID,g,p),GC);H3("Approvals & registrations");kv(kvRows(G_APP,g,p),GC);
+    if(p.certs.length){H3("Certifications");tbl(["Certification","No.","Body","Scope","Issued","Expiry","Status"],p.certs.map(x=>{const d=x.expiry?Math.round((new Date(x.expiry)-new Date())/864e5):null;return[x.name,x.certNo,x.body,x.scope,x.issued,x.expiry,d==null?"":d<0?"EXPIRED":d<=90?"expires in "+d+" d":"valid"]}),GC)}
+    H3("Location");kv(kvRows(G_LOC.filter(d=>d.k!=="mapsUrl"),g,p).concat(hasNum(g.lat)?[["Google Maps","https://www.google.com/maps/search/?api=1&query="+g.lat+","+g.lng]]:[]),GC);
+    H3("Products of interest");tbl(["Species","Form","Sizes / grades","Preservation","Packing","mt/yr","Season","Quality"],arr(p.products).map(x=>[x.species,arr(x.form).join(", "),x.sizes,x.preservation,x.packing,x.volume?fmt(x.volume,0):"",monthsText(x.season),x.quality]),GC);
+    kv(kvRows(G_VOL,g,p),GC);if(g.otherProducts){H3("Other products");kv([["Other products",g.otherProducts]],GC)}
+    /* 2 supply */
+    const FC=LIGHT["--c-fleet"];need(30);H2("2 · Supply units",FC);
+    tbl(["Unit","Type","Identity","Flag","IMO / reg.","Gear","Hold mt","Relation","Supply mt/day","Licence exp.","Trust"],p.supply.map(l=>{const u=S.db.units[l.unit]||{};return[u.name,u.type,isGen(u)?"Standard family"+(l.unitsCount?" ×"+l.unitsCount:""):"Named",u.flag,u.imo||u.regNo,u.gear||u.fgType,u.holdMt?fmt(u.holdMt,0):"",l.relation,supplyMt(l)?fmt(supplyMt(l),1):"",u.licExpiry,u.trust?u.trust+"/5":""]}),FC);
+    /* 3 logistics */
+    const LC=LIGHT["--c-logistics"];doc.addPage("a4","landscape");head();y=18;
+    const PWl=297;H2("3 · Logistics tree",LC);try{const r=await svgToPng(treeSVG(p),3);if(r){let w=PWl-2*M,h=w*r.h/r.w;if(h>170){h=170;w=h*r.w/r.h}doc.addImage(r.data,"PNG",M,y,w,h);y+=h+4}}catch(e){}
+    doc.addPage("a4","portrait");head();y=18;H2("3 · Logistics legs",LC);
+    const legRows=side=>arr(p.logistics.edges).filter(e=>(e.side||"up")===side).map(e=>{const l=legFor(e,false)||{};return[(refInfo(e.from)||{}).label,(refInfo(e.to)||{}).label,e.mode,hasNum(l.km)?fmt(l.km,0):"",hasNum(l.h)?fmt(l.h):"",l.src||"",e.preferred==="yes"?"Yes":"",e.cost?fmt(e.cost)+" "+cur:"",e.note]});
+    H3("Upstream: catch -> plant");tbl(["From","To","Mode","km","h","Distance","Pref.","Cost","Notes"],legRows("up"),LC);
+    H3("Downstream: plant -> destination");tbl(["From","To","Mode","km","h","Distance","Pref.","Cost","Notes"],legRows("down"),LC);
+    kv(kvRows(LG_DGEN,g,p),LC);
+    /* 4 contacts */
+    const CC=LIGHT["--c-contacts"];need(30);H2("4 · Contacts",CC);
+    tbl(["Name","Function","Department","Reports to","Email","Phone / WhatsApp","WeChat","Languages"],p.contacts.map(x=>[x.name,x.title,x.dept,(p.contacts.find(y=>y.id===x.reportsTo)||{}).name||"",x.email,[x.phone,x.whatsapp].filter(Boolean).join(" / "),x.wechat,arr(x.languages).join(", ")]),CC);
+    /* 5 processing */
+    const PC=LIGHT["--c-processing"];doc.addPage();head();y=18;H2("5 · Processing capacities",PC);
+    tbl(["Stage","mt/h","mt/day","Basis","Status"],c.st.map(s=>[s.label,s.app&&s.mth?fmt(s.mth,1):"",s.app&&s.day?fmt(s.day,0):"",s.note,!s.app?"n/a":!s.day?"missing":c.bott&&c.bott.key===s.key?"BOTTLENECK":""]),PC,{didParseCell:d=>{if(d.section==="body"&&d.row.raw&&d.row.raw[4]==="BOTTLENECK"){d.cell.styles.fillColor=hex2rgb(LIGHT["--bad-bg"]);d.cell.styles.fontStyle="bold"}}});
+    try{await img(chartSVG(c),PW-2*M,95)}catch(e){}
+    kv([["Holding buffer",fmt(c.hold,0)+" mt"+(c.holdH?" ("+fmt(c.holdH)+" h)":"")],["Cold storage",fmt(c.cold,0)+" mt ("+fmt(c.coldFcl,0)+" FCL)"],["Annual potential",fmt(c.annual,0)+" mt"],["Fleet vs plant",c.supply&&c.bott?fmt(c.supply/c.bott.day*100,0)+" %":""]].filter(r=>r[1]),PC);
+    const pr=p.processing;H3("Operating assumptions");kv(kvRows(P_GLOB,pr,p),PC);
+    H3("Unloading");kv(kvRows(P_UNL,pr.unloading,p),PC);tbl(["Method","Units","mt/h each","Brand","Reach m","Notes","Photos"],arr(pr.unloading.methods).map(m=>[m.type,m.units,m.rate,m.brand,m.reach,m.note,arr(m.photos).length||""]),PC);
+    H3("Transport to plant");kv(kvRows(P_TRA,pr.transport,p),PC);tbl(["Mode","Vehicles","mt each","Round trip h","mt/h","Operated by","Cooling","Photos"],arr(pr.transport.modes).map(m=>[m.type,m.trucks,m.truckCap,m.roundTrip,num(m.roundTrip)?fmt(num(m.trucks)*num(m.truckCap)/num(m.roundTrip)):"",m.owner,arr(m.cooling).join(", "),arr(m.photos).length||""]),PC);
+    H3("Holding before processing");tbl(["Type","Qty","mt each","°C","Max h","Notes"],arr(pr.holding).map(h=>[h.type,h.qty,h.cap,h.temp,h.maxH,h.note]),PC);
+    H3("Grading");kv(kvRows(P_GRAD,pr.grading,p),PC);tbl(["Technology","Graders","mt/h each","Grades","Ranges","Accuracy","Brand"],arr(pr.grading.types).map(x=>[x.type,x.units,x.capacity,x.grades,x.ranges,x.accuracy,x.brand]),PC);
+    H3("Cutting & gutting");kv(kvRows(P_CUTG,pr.cutting,p),PC);tbl(["Machine","Gutting","Brand","Qty","mt/h each","pcs/min","Cutting sizes","Fish size"],arr(pr.cutting.machines).map(m=>[m.type,m.gutTech,m.brand,m.qty,m.cap,m.ppm,arr(m.sizes).join(", "),m.fishSize]),PC);
+    H3("Packing");tbl(["Format","Packing type","Technology","kg","Lines","mt/h each","Staff"],arr(pr.packing).map(l=>[l.format,l.packType,arr(l.tech).join(", "),l.unitKg,l.qty,l.cap,l.staff]),PC);
+    const fzu=(c.st.find(x=>x.key==="freezing")||{}).units||[];H3("Freezing");tbl(["Unit","Technology","Mode","Qty","Batch mt / rate","Cycle h","kW","Evap °C","Refrigerant","mt/24h"],fzu.map(f=>[f.name,f.tech,(f.mode||"").split(" ")[0],f.qty,(f.mode||"").startsWith("Continuous")?fmt(f.rate)+" mt/h":fmt(f.batch,2),(f.mode||"").startsWith("Continuous")?"cont.":fmt(num(f.freezeH)+num(f.handleH)),f.kw,f.evap,f.refr,fmt(f.day,1)]),PC);
+    H3("Cold storage");tbl(["Room","Set-point °C","mt","Pallets","Storage","Refrigerant","Logger","Alarm"],arr(pr.coldStores).map(r=>[r.name,r.setpoint,r.cap,r.pallets,r.storeType,r.refr,r.logger,r.alarm]),PC);
+    H3("Container loading");kv(kvRows(P_LOAD,pr.loading,p),PC);
+    /* 6 QC */
+    const QC=LIGHT["--c-qc"];doc.addPage();head();y=18;H2("6 · QC documentation",QC);
+    const SL={yes:"Available",partial:"Partial",no:"MISSING",na:"N/A","":"not checked"};const qrows=[];QC_DOCS.forEach(([cat,ds])=>{qrows.push([{content:cat.toUpperCase(),colSpan:5,styles:{fillColor:[236,239,244],fontStyle:"bold",textColor:MUT}}]);ds.forEach(([k,l])=>{const o=p.qc.docs[k]||{};qrows.push([l,SL[o.s||""],o.ref||"",o.date||"",o.note||""])})});
+    arr(p.qc.extra).forEach(x=>qrows.push([x.name||"",SL[x.s||""],x.ref||"",x.date||"",x.note||""]));
+    doc.autoTable({startY:y,head:[["Document","Status","Reference","Date","Comment"]],body:qrows.map(r=>r.map(x=>typeof x==="object"&&x?{...x,content:pdfT(x.content)}:pdfT(x))),theme:"grid",margin:{left:M,right:M,top:16},styles:{fontSize:8,cellPadding:1.4,lineColor:[220,226,236],lineWidth:.15},headStyles:{fillColor:hex2rgb(QC)},
+      didParseCell:d=>{if(d.section==="body"&&d.column.index===1){const v=d.cell.raw;d.cell.styles.textColor=v==="Available"?hex2rgb(LIGHT["--ok"]):v==="Partial"?hex2rgb(LIGHT["--warn"]):v==="MISSING"?hex2rgb(LIGHT["--bad"]):MUT;d.cell.styles.fontStyle="bold"}}});y=doc.lastAutoTable.finalY+6;
+    const lot=p.qc.lot;if(lot.example||arr(lot.segments).length){H3("Lot number coding");kv([["Example",lot.example],["Printed on",lot.where],["Explanation",lot.explain]].filter(r=>r[1]),QC);tbl(["Characters","Meaning","Values"],arr(lot.segments).map(s=>[s.code,s.meaning,s.values]),QC)}
+    H3("Traceability");kv(kvRows(QC_TRACE,p.qc.trace,p),QC);
+    /* 7 audits */
+    const AC=LIGHT["--c-audits"];need(30);H2("7 · Audits",AC);
+    tbl(["Date","Type","Auditor / body","Score","Result","Crit.","Major","Minor","CAPA","Next due"],[...p.audits].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(a=>[a.date,a.type,[a.auditor,a.org].filter(Boolean).join(" / "),a.score,a.result,a.critical,a.major,a.minor,a.capa,a.nextDue]),AC);
+    /* photo annex */
+    const phs=photoList(p).slice(0,60);if(phs.length){doc.addPage();head();y=18;H2("Photo annex",LIGHT["--c-overview"]);const cw=(PW-2*M-2*4)/3;let col=0,rowH=0;
+      for(const it of phs){let d;try{d=await photoData(it.ph)}catch(e){continue}const ratio=(it.ph.h||3)/(it.ph.w||4);const h=Math.min(cw*ratio,70);if(col===0)need(h+10);const x=M+col*(cw+4);
+        try{doc.addImage(d,"JPEG",x,y,cw,h)}catch(e){continue}doc.setFontSize(7);doc.setTextColor(...MUT);doc.text(doc.splitTextToSize(pdfT(it.lab),cw).slice(0,2),x,y+h+3.5);doc.setTextColor(...INK);rowH=Math.max(rowH,h+9);col++;if(col===3){col=0;y+=rowH;rowH=0}}
+      if(col)y+=rowH}
+    /* data note */
+    need(22);doc.setDrawColor(...BLUE);doc.setLineWidth(.3);doc.roundedRect(M,y,PW-2*M,16,2,2);doc.setFontSize(8.5);doc.setTextColor(...INK);doc.text(doc.splitTextToSize("Embedded data: this PDF carries the full card as an attached JSON file (producer-card.json), including linked supply units, places and routes. Open the attachments panel of your PDF reader to extract it, or use Import in the Producer Identity Card page to load it back.",PW-2*M-8),M+4,y+5.5);
+    const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);const w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.setFontSize(7);doc.setTextColor(...MUT);doc.text(pdfT((g.denisCode?"DENIS "+g.denisCode+" · ":"")+name).slice(0,90),M,h-7);doc.text(`Page ${i} of ${n}`,w-M,h-7,{align:"right"})}
+    /* embed JSON */
+    const bundle=bundleFor(p);const json=JSON.stringify(bundle,null,1);const PL=window.PDFLib;const pdf=await PL.PDFDocument.load(doc.output("arraybuffer"));
+    await pdf.attach(new TextEncoder().encode(json),"producer-card.json",{mimeType:"application/json",description:"DENIS producer identity card data (re-importable)",creationDate:new Date(),modificationDate:new Date()});
+    pdf.setTitle("Producer identity card - "+pdfT(g.legalName||""));pdf.setAuthor("Maison Denis");pdf.setSubject("Producer identity card");pdf.setKeywords(["DENIS","producer card",pdfT(g.denisCode||"")]);pdf.setCreator("DENIS Producer Identity Card");
+    try{pdf.getInfoDict().set(PL.PDFName.of("DenisCard"),PL.PDFString.of(btoa(unescape(encodeURIComponent(json)))))}catch(e){}
+    const out=await pdf.save({useObjectStreams:false});
+    const fn=`DENIS_card_${(g.denisCode||"").replace(/[^\w-]/g,"")}${g.denisCode?"_":""}${(g.legalName||"producer").replace(/[^\w]+/g,"_").replace(/^_|_$/g,"").slice(0,40)}_${new Date().toISOString().slice(0,10)}.pdf`;
+    const blob=new Blob([out],{type:"application/pdf"});
+    try{localStorage.setItem("denis-card-lastbackup",String(Date.now()))}catch(x){}
+    if(DL){try{await DL.save({filename:fn,data:blob});toast("PDF saved")}catch(e){toast(e&&e.code==="declined"?"Download cancelled":"PDF not saved: "+((e&&e.code)||"error"))}}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();toast("PDF ready")}
+  }catch(e){console.error(e);toast("PDF failed: "+((e&&e.message)||"error"))}finally{PDF_BUSY=false}}
+
+/* ---------- import a card bundle (JSON or PDF) ---------- */
+function importBundle(b){let n=0;["units","places","legs"].forEach(c=>arr(b[c]).forEach(x=>{if(x&&x.id&&!S.db[c][x.id]){S.db[c][x.id]=x;touch(c,x.id);n++}}));
+  const p=b.producer;if(!p||!p.general)return n;const q=norm(JSON.parse(JSON.stringify(p)));
+  if(S.db.producers[q.id]){const old="prod:"+q.id;q.id=uid();const nw="prod:"+q.id;q.general.legalName=(q.general.legalName||"")+" (imported)";
+    q.logistics.edges.forEach(e=>{if(e.from===old)e.from=nw;if(e.to===old)e.to=nw});
+    arr(b.legs).forEach(l=>{if(l.from===old||l.to===old){const c2={...l,id:"L"+uid(),from:l.from===old?nw:l.from,to:l.to===old?nw:l.to};S.db.legs[c2.id]=c2;touch("legs",c2.id)}})}
+  q.meta={...(q.meta||{}),updated:Date.now()};S.db.producers[q.id]=q;S.sel.producers=q.id;touch(q.id);return n+1}
+async function importPDF(file){const buf=await file.arrayBuffer();const txt=new TextDecoder("iso-8859-1").decode(new Uint8Array(buf));const m=txt.match(/\/DenisCard\s*\(([A-Za-z0-9+\/=\s]+)\)/);
+  if(!m){toast("This PDF has no embedded card data");return 0}const json=decodeURIComponent(escape(atob(m[1].replace(/\s+/g,""))));return importBundle(JSON.parse(json))}
+
+/* ---------- sidebar ---------- */
+const REGS=[["producers","Producers"],["units","Supply units"],["places","Places"],["legs","Routes"]];
+function renderSide(){
+  $("#regs").innerHTML=REGS.map(([k,l])=>`<button type="button" class="${S.reg===k?"on":""}" data-reg="${k}">${l} <span class="n">${Object.keys(S.db[k]).length}</span></button>`).join("");
+  $("#bNew").innerHTML=`<span>+</span><span class="lbl"> ${{producers:"New producer",units:"New supply unit",places:"New place",legs:"New route"}[S.reg]}</span>`;
+  const q=S.q.toLowerCase();const match=(...xs)=>!q||xs.some(x=>String(x||"").toLowerCase().includes(q));
+  if(S.reg==="legs"){$("#stFilter").innerHTML="";$("#plist").innerHTML=`<p class="muted" style="font-size:13px;margin:4px 2px">${Object.keys(S.db.legs).length} shared routes. Edit km and hours in the table.</p>`;return}
+  let items=[],groups={};
+  if(S.reg==="producers"){Object.values(S.db.producers).forEach(p=>{const g=p.general;groups[g.status||""]=(groups[g.status||""]||0)+1;if(S.stf&&g.status!==S.stf)return;if(!match(g.legalName,g.tradeName,g.denisCode,g.country,g.euApproval,g.city))return;
+      items.push({id:p.id,t:g.legalName||"Unnamed producer",a:[g.denisCode,g.country].filter(Boolean).join(" · ")||"—",b:(g.status||"")+(g.euApproval?" · EU "+g.euApproval:""),col:{ok:"var(--ok)",warn:"var(--warn)",bad:"var(--bad)"}[STATUS[g.status]]||"var(--na)"})})}
+  else if(S.reg==="units"){Object.values(S.db.units).forEach(u=>{const k=u.type||"Type not set";groups[k]=(groups[k]||0)+1;if(S.stf&&k!==S.stf)return;if(!match(u.name,u.imo,u.regNo,u.mmsi,u.flag,u.owner))return;
+      items.push({id:u.id,t:u.name||"Unnamed unit",a:k,b:isGen(u)?["standard family",u.flag,u.famSize].filter(Boolean).join(" · "):[u.flag,u.imo?"IMO "+u.imo:u.regNo].filter(Boolean).join(" · "),col:ut(u).col})})}
+  else{Object.values(S.db.places).forEach(pl=>{const k=pl.type||"Type not set";groups[k]=(groups[k]||0)+1;if(S.stf&&k!==S.stf)return;if(!match(pl.name,pl.locode,pl.country,pl.region))return;
+      items.push({id:pl.id,t:pl.name||"Unnamed place",a:k,b:[pl.country,pl.locode].filter(Boolean).join(" · "),col:PLACE_TYPES[pl.type]||"var(--na)"})})}
+  items.sort((a,b)=>a.t.localeCompare(b.t));
+  const total=Object.values(groups).reduce((a,b)=>a+b,0);
+  $("#stFilter").innerHTML=`<button type="button" class="chip ${!S.stf?"on":""}" data-stf="">All ${total}</button>`+Object.keys(groups).filter(k=>k).sort().map(k=>`<button type="button" class="chip ${S.stf===k?"on":""}" data-stf="${esc(k)}">${esc(k.split(" (")[0])} ${groups[k]}</button>`).join("");
+  $("#plist").innerHTML=items.map(it=>`<button type="button" class="pitem ${it.id===S.sel[S.reg]?"on":""}" data-sel="${esc(it.id)}"><span class="bar" style="background:${it.col}"></span><span><b>${esc(it.t)}</b><small>${esc(it.a)}</small><small>${esc(it.b)}</small></span></button>`).join("")||`<div class="muted" style="font-size:13px;padding:6px">${total?"No match.":"Nothing here yet."}</div>`}
+
+function emptyReg(){const t={producers:["Producer identity cards","One card per fish producer: approvals, supply units, logistics tree, contacts, processing capacities, QC and audits.","+ Create the first producer"],units:["Supply units register","Fishing vessels, catcher-freezers, factory and carrier vessels, set-nets and other fixed gear, and artisanal fleet groups. Producer cards link to these records.","+ Add the first supply unit"],places:["Places register","Fishing grounds, gear sites, landing ports and beaches, transshipment points, export ports, hubs and destinations. Logistics legs are drawn between these places.","+ Add the first place"]}[S.reg];
+  return`<div class="welcome"><h2>${t[0]}</h2><p>${t[1]}</p><p class="muted">${S.mode==="db"?"Everything is saved to this page and shared with everyone who can open it.":"Saved on this device only. Back up regularly with ⋯ → Download JSON or Export PDF, and use Import to move cards to another device."}</p>${S.ready?`<button type="button" class="btn pri" data-new="1">${t[2]}</button>`:'<p class="muted">Loading…</p>'}</div>`}
+function render(){renderSide();const m=$("#main");const sc=window.scrollY;
+  if(S.reg==="legs"){m.innerHTML=vLegsPage();window.scrollTo(0,sc);return}
+  if(S.reg==="units"){const u=CUR();m.innerHTML=u?vUnitPage(u):emptyReg();window.scrollTo(0,sc);return}
+  if(S.reg==="places"){const pl=CUR();m.innerHTML=pl?vPlacePage(pl):emptyReg();window.scrollTo(0,sc);return}
+  const p=P();if(!p){m.innerHTML=emptyReg();return}
+  if((arr(p.vessels).length||arr(p.logistics.up).length||arr(p.logistics.down).length)&&COLS.every(k=>S.loaded[k]))migrate(p);
+  const lb=(()=>{try{return +localStorage.getItem("denis-card-lastbackup")||0}catch(e){return 0}})();const needBk=STANDALONE&&Date.now()-lb>7*864e5;
+  m.innerHTML=`${needBk?`<div class="banner" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px">Cards are stored on this device only. ${lb?"Last backup "+Math.floor((Date.now()-lb)/864e5)+" days ago.":"No backup yet."}</span><button type="button" class="btn sm" data-m="backup">Download backup</button></div>`:""}${p.meta.sample?'<div class="banner">This is a <b>sample producer</b> with invented data, to show how the card works. Edit it, or delete it once you have your own.</div>':""}<div id="hero">${hero(p)}</div><nav class="tabs" role="tablist">${tabs(p)}</nav><div class="panel" style="--sec:var(${SEC[S.tab]})">${VIEWS[S.tab](p)}</div>
+  <div class="acts" style="justify-content:space-between;align-items:center"><small>Created ${new Date(p.meta.created||Date.now()).toLocaleDateString("en-GB")} · last saved ${new Date(p.meta.updated||Date.now()).toLocaleString("en-GB")}</small><div class="acts"><button type="button" class="btn sm" data-dupp="1">Duplicate producer</button><button type="button" class="btn sm danger" data-delp="1">Delete producer</button></div></div>`;
+  window.scrollTo(0,sc);
+  arr(p.supply).concat(p.products,p.logistics.edges,p.contacts,p.certs,p.audits,p.processing.holding,p.processing.freezers,p.processing.packing,p.processing.coldStores,p.processing.cutting.machines,p.processing.gutting.machines).forEach(x=>{if(x&&x._new)delete x._new});
+}
+
+/* ---------- one-time conversion of cards made before the registers existed ---------- */
+function ensurePlace(name,type,extra={}){if(!name)return"";const n=name.trim().toLowerCase();let pl=Object.values(S.db.places).find(x=>(x.name||"").trim().toLowerCase()===n);
+  if(!pl){pl={id:uid(),name:name.trim(),type,...extra,updated:Date.now()};S.db.places[pl.id]=pl;touch("places",pl.id)}return"place:"+pl.id}
+function ensureLeg(f,t,mode,km,h){if(!f||!t||!mode)return;const mc=mclass(mode);if(legFind(f,t,mc))return;const l={id:"L"+uid(),from:f,to:t,mclass:mc,km:hasNum(km)?+km:"",h:hasNum(h)?+h:"",src:hasNum(km)||hasNum(h)?"entered":"",updated:Date.now()};
+  if(!l.src){const est=estimate(l);if(est){l.km=est.km;l.h=est.h;l.src="estimated"}}S.db.legs[l.id]=l;touch("legs",l.id)}
+function migrate(p){const me="prod:"+p.id;
+  arr(p.vessels).forEach(v=>{const id=v.id&&!S.db.units[v.id]?v.id:uid();const u={id,type:v.category==="Carrier / reefer"?"Carrier / collector boat":"Fishing vessel (catcher)",updated:Date.now()};
+    ["name","flag","imo","mmsi","callSign","regNo","euNo","gear","lights","loa","gt","kw","built","crew","holdMt","hatches","cooling","rswKw","freezeMtDay","licNo","licIssuer","licExpiry","licSpecies","fao","subArea","localZone","trust","note"].forEach(k=>{if(v[k]!==undefined&&v[k]!=="")u[k]=v[k]});
+    if(v.homePort)u.home=ensurePlace(v.homePort,"Landing port");if(v.category)u.note=[u.note,"Category: "+v.category].filter(Boolean).join("\n");
+    S.db.units[id]=u;touch("units",id);p.supply.push({id:uid(),unit:id,relation:v.relation||"",catchTrip:v.catchTrip,tripDays:v.tripDays})});
+  const LT={"Public fishing port":"Landing port","Commercial port":"Landing port","Fish market / auction":"Fish market / auction","Own jetty / quay at plant":"Landing port","Beach landing":"Beach landing site","At sea (transshipment)":"At-sea transshipment point"};
+  const upMode=o=>{const m=arr(o.mode)[0]||"";return m.startsWith("Tank")?"Road · tank truck (RSW / CSW)":m.startsWith("Refrigerated")?"Road · refrigerated truck":m.startsWith("Boat")?"Sea · collector / carrier boat":m.startsWith("Tipper")?"Road · tipper with bins":(m.startsWith("Pump")||m.startsWith("On site"))?"On site · pump / conveyor":"Road · insulated truck + ice"};
+  arr(p.logistics.up).forEach(o=>{const f=ensurePlace(o.from||o.name,LT[o.landingType]||"Landing port");if(!f)return;let to=me;if(o.to&&/port/i.test(o.to)&&!/plant/i.test(o.to))to=ensurePlace(o.to,"Landing port");
+    const mode=upMode(o);ensureLeg(f,to,mode,o.distKm,o.timeH);
+    p.logistics.edges.push({id:uid(),side:"up",from:f,to,mode,preferred:o.preferred||"",vehicles:o.vehicles,capVehicle:o.capVehicle,tripsDay:o.tripsDay,waitH:o.waitH,cooling:arr(o.cooling),tempArrive:o.tempArrive,cost:o.cost,months:o.months,risk:o.risk,note:[o.operator?"Operator: "+o.operator:"",o.road?"Route: "+o.road:"",o.note].filter(Boolean).join("\n")})});
+  const dnMode=o=>({"Reefer truck":"Road · refrigerated truck","Rail + reefer container":"Rail · reefer container","Feeder / barge":"River · barge","Conventional reefer vessel":"Sea · reefer vessel"}[o.mode]||"Road · reefer container on chassis");
+  arr(p.logistics.down).forEach(o=>{if(!o.port)return;const port=ensurePlace(o.port,"Export port",o.locode?{locode:o.locode,plugs:o.portPlugs}:{});const mode=dnMode(o);ensureLeg(me,port,mode,o.distKm,o.timeH);
+    p.logistics.edges.push({id:uid(),side:"down",from:me,to:port,mode,preferred:o.preferred||"",stuffing:o.stuffing,customsH:o.customsH,fclDay:o.fclDay,cost:o.costFcl,months:o.months,risk:o.risk,note:[o.haulier?"Haulier: "+o.haulier:"",o.cutoff,o.note].filter(Boolean).join("\n")});
+    if(o.dest){const dm=o.dest.match(/^(.*?)\s+([A-Z]{5})$/);const dest=ensurePlace(dm?dm[1]:o.dest,"Destination port",dm?{locode:dm[2]}:{});let from=port;const sm=(o.stuffing||"").startsWith("Conventional")?"Sea · reefer vessel":"Sea · container ship";
+      if(o.hub&&!/^direct$/i.test(o.hub)){const hub=ensurePlace(o.hub,"Transshipment hub");ensureLeg(port,hub,sm,"","");p.logistics.edges.push({id:uid(),side:"down",from:port,to:hub,mode:sm,preferred:o.preferred||"",lines:arr(o.lines),freq:o.freq});from=hub}
+      ensureLeg(from,dest,sm,"",from===port&&hasNum(o.transitD)?o.transitD*24:"");
+      p.logistics.edges.push({id:uid(),side:"down",from,to:dest,mode:sm,preferred:o.preferred||"",lines:arr(o.lines),freq:o.freq,cost:o.freight,note:hasNum(o.transitD)?`Sea transit port → destination: ${o.transitD} days`:""})}});
+  delete p.vessels;delete p.logistics.up;delete p.logistics.down;touch(p.id)}
+
+/* ---------- persistence (4 collections) ---------- */
+function setSync(cls,txt){const e=$("#sync");e.className="sync "+cls;e.querySelector("span").textContent=txt}
+function clean(p){return JSON.parse(JSON.stringify(p,(k,v)=>k==="_new"?undefined:v))}
+const lsKey=c=>c==="producers"?LSKEY:LSKEY+"-"+c;
+function saveLocal(c){try{localStorage.setItem(lsKey(c),JSON.stringify(S.db[c]))}catch(e){}}
+function touch(c,id){if(id===undefined){id=c;c="producers"}const o=S.db[c]&&S.db[c][id];if(!o)return;if(c==="producers")o.meta.updated=Date.now();else o.updated=Date.now();
+  const k=c+"/"+id;pending[k]=true;clearTimeout(timers[k]);setSync("busy","Saving…");timers[k]=setTimeout(()=>flush(c,id),800)}
+async function flush(c,id){const k=c+"/"+id;
+  if(S.mode!=="db"){saveLocal(c);delete pending[k];setSync("ok","Saved on this device");return}
+  if(!S.db[c][id]){delete pending[k];return}
+  if(writing[k]){timers[k]=setTimeout(()=>flush(c,id),400);return}
+  writing[k]=true;const body=clean(S.db[c][id]);const ref=DB.collection(c).doc(id);
+  if(JSON.stringify(body).length>250000){toast("This record is too large to save. Remove some contact photos.");writing[k]=false;setSync("err","Not saved");return}
+  try{await ref.set(body);setSync("ok","All changes saved")}
+  catch(e){if(e&&e.code==="unavailable"){await new Promise(r=>setTimeout(r,800+Math.random()*800));try{await ref.set(body);setSync("ok","All changes saved")}catch(e2){setSync("err","Not saved: "+(e2.code||"error"))}}
+    else if(e&&e.code==="invalid_argument")setSync("err","Read-only: you can view but not edit");
+    else if(e&&e.code==="quota_exceeded"){setSync("err","Storage full");toast("The page's storage is full: delete unused records.")}
+    else setSync("err","Not saved: "+((e&&e.code)||"error"))}
+  writing[k]=false;
+  if(timers[k]&&S.db[c][id]&&JSON.stringify(clean(S.db[c][id]))!==JSON.stringify(body))return;delete pending[k]}
+async function removeDoc(c,id){delete S.db[c][id];const k=c+"/"+id;clearTimeout(timers[k]);delete pending[k];if(S.mode==="db"){try{await DB.collection(c).doc(id).delete()}catch(e){toast("Could not delete: "+(e.code||"error"))}}else saveLocal(c)}
+function pick(r){const ks=Object.values(S.db[r]).sort((a,b)=>((b.meta&&b.meta.updated)||b.updated||0)-((a.meta&&a.meta.updated)||a.updated||0));S.sel[r]=ks.length?ks[0].id:null}
+function softRender(){const a=document.activeElement&&document.activeElement.id;render();if(a){const e=document.getElementById(a);if(e&&e!==document.body)e.focus()}}
+async function initStore(){
+  let db=null;try{if(window.claude&&typeof window.claude.use==="function")db=await window.claude.use("db")}catch(e){db=null}
+  try{if(window.claude&&typeof window.claude.use==="function"){DL=await window.claude.use("downloads");if(DL)$("#bExport").hidden=false}}catch(e){}
+  try{if(window.claude&&typeof window.claude.use==="function"){ASSETS=await window.claude.use("assets")}}catch(e){ASSETS=null}
+  if(!db){S.mode="local";$("#bExport").hidden=false;try{ASSETS=LocalAssets;await idbPreload()}catch(e){ASSETS=null}COLS.forEach(c=>{let o={};try{o=JSON.parse(localStorage.getItem(lsKey(c))||"{}")||{}}catch(e){}for(const k in o)S.db[c][k]=c==="producers"?norm(o[k]):o[k];S.loaded[c]=true});
+    S.ready=true;setSync("ok","Saved on this device");["producers","units","places"].forEach(pick);render();return}
+  DB=db;S.mode="db";const t=setTimeout(()=>{if(!COLS.every(k=>S.loaded[k])){setSync("err","Store not reachable yet");S.ready=true;render()}},10000);
+  COLS.forEach(c=>{DB.collection(c).onSnapshot(snap=>{let ch=false;
+    snap.docChanges().forEach(x=>{const id=x.doc.id,k=c+"/"+id;if(pending[k]||writing[k])return;
+      if(x.type==="removed"){if(S.db[c][id]){delete S.db[c][id];ch=true}return}
+      let data=JSON.parse(JSON.stringify(x.doc.data()||{}));data.id=id;if(c==="producers")data=norm(data);
+      if(S.db[c][id]&&JSON.stringify(clean(S.db[c][id]))===JSON.stringify(clean(data)))return;S.db[c][id]=data;ch=true});
+    if(!snap.metadata.fromCache&&!S.loaded[c]){S.loaded[c]=true;ch=true;if(COLS.every(k=>S.loaded[k])){clearTimeout(t);setSync("ok","All changes saved")}}
+    if(c==="producers")S.ready=true;
+    ["producers","units","places"].forEach(r=>{if(!S.sel[r]||!S.db[r][S.sel[r]]){pick(r);ch=true}});
+    if(ch)softRender()},err=>{clearTimeout(t);S.ready=true;S.loaded[c]=true;setSync("err",err.code==="revoked"?"Access ended":"Store error: "+err.code);render()})})}
+
+/* ---------- actions ---------- */
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function confirmBox(msg,yes){const m=document.createElement("div");m.className="modal";m.innerHTML=`<div role="dialog" aria-modal="true"><p style="margin:0">${esc(msg)}</p><div class="acts" style="justify-content:flex-end"><button type="button" class="btn" data-x>Cancel</button><button type="button" class="btn pri" data-y style="background:var(--bad);border-color:var(--bad)">Delete</button></div></div>`;document.body.appendChild(m);
+  m.querySelector("[data-x]").onclick=()=>m.remove();m.querySelector("[data-y]").onclick=()=>{m.remove();yes()};m.querySelector("[data-y]").focus()}
+function formModal(title,fields,onOk,onCancel){const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<form role="dialog" aria-modal="true" style="background:var(--surface);border-radius:12px;padding:18px;max-width:480px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.25)"><h3 style="font-size:17px">${esc(title)}</h3>${fields.map(f=>`<div class="fld"><label for="m_${f.k}">${esc(f.l)}</label>${f.o?`<select id="m_${f.k}" name="${f.k}">${f.o.map(x=>`<option${x===f.v?" selected":""}>${esc(x)}</option>`).join("")}</select>`:`<input id="m_${f.k}" name="${f.k}" ${f.dl?`list="dl-${f.dl}"`:""} value="${esc(f.v||"")}" ${f.ph?`placeholder="${esc(f.ph)}"`:""}>`}</div>`).join("")}<div class="acts" style="justify-content:flex-end"><button type="button" class="btn" data-x>Cancel</button><button type="submit" class="btn pri">Create</button></div></form>`;
+  document.body.appendChild(m);const fm=m.querySelector("form");fm.querySelector("input,select").focus();
+  m.querySelector("[data-x]").onclick=()=>{m.remove();onCancel&&onCancel()};
+  fm.onsubmit=ev=>{ev.preventDefault();const o={};fields.forEach(f=>o[f.k]=fm.elements[f.k].value.trim());if(!o[fields[0].k]){toast("Give it a name");return}m.remove();onOk(o)}}
+function newPlaceModal(cb,cancel){formModal("New place",[{k:"name",l:"Place name"},{k:"type",l:"Place type",o:Object.keys(PLACE_TYPES),v:"Landing port"},{k:"country",l:"Country",dl:"country"},{k:"locode",l:"UN/LOCODE (ports)"},{k:"maps",l:"Coordinates or Google Maps link",ph:"23.7136, -15.9355  or a full link"}],o=>{if(o.maps&&!parseMaps(o.maps)&&SHORTLINK.test(o.maps))setTimeout(coordHelp,50);
+  const id=uid();const pl={id,name:o.name,type:o.type,country:o.country,locode:o.locode.toUpperCase(),updated:Date.now()};const c=parseMaps(o.maps);if(c){pl.lat=c.lat;pl.lng=c.lng;if(/^https?:/.test(o.maps))pl.mapsUrl=o.maps}else if(o.maps)pl.mapsUrl=o.maps;
+  S.db.places[id]=pl;touch("places",id);cb("place:"+id)},cancel)}
+function newUnitModal(cb,cancel){formModal("New supply unit",[{k:"name",l:"Name (vessel, gear, fleet group or family)"},{k:"identity",l:"Identification",o:["Named unit (registered)","Standard family (non-nominative)"]},{k:"type",l:"Unit type",o:Object.keys(UT)},{k:"flag",l:"Flag / country",dl:"flag"},{k:"key",l:"IMO, or national registration (named units)"}],o=>{
+  const id=uid();const u={id,name:o.name,identity:o.identity,type:o.type,flag:o.flag,updated:Date.now()};if(!/^Standard/.test(o.identity)){if(/^\d{7}$/.test(o.key))u.imo=o.key;else if(o.key)u.regNo=o.key}S.db.units[id]=u;touch("units",id);cb(id)},cancel)}
+function rerender(){setTimeout(softRender,0)}
+function newProducer(){const p=blank();S.db.producers[p.id]=p;S.sel.producers=p.id;S.reg="producers";S.tab="general";location.hash="general";touch(p.id);render();setTimeout(()=>{const e=document.getElementById("f_general_legalName");if(e)e.focus()},30)}
+function goTo(ref){const i=ref.indexOf(":");const k=ref.slice(0,i),id=ref.slice(i+1);
+  if(k==="edge"){S.reg="producers";S.tab="logistics";location.hash="logistics";render();const d=document.getElementById("edge_"+id);if(d){d.open=true;d.scrollIntoView({block:"center"})}return}
+  const reg={prod:"producers",unit:"units",place:"places"}[k];if(!reg||!S.db[reg][id]){toast("That record no longer exists");return}
+  S.reg=reg;S.sel[reg]=id;S.stf="";render();window.scrollTo({top:0})}
+const NEWITEM={products:()=>({id:uid(),form:[],season:Array(12).fill(0)}),"logistics.edges":()=>({id:uid(),cooling:[],lines:[]}),supply:()=>({id:uid()}),contacts:()=>({id:uid()}),certs:()=>({id:uid()}),audits:()=>({id:uid()}),"processing.freezers":()=>({id:uid(),mode:"Batch (discontinuous)",qty:1}),"processing.coldStores":()=>({id:uid(),setpoint:-25}),"processing.holding":()=>({id:uid(),qty:1}),"processing.packing":()=>({id:uid(),qty:1}),"processing.cutting.machines":()=>({id:uid(),qty:1}),"processing.gutting.machines":()=>({id:uid(),qty:1}),"qc.extra":()=>({id:uid()}),"qc.lot.segments":()=>({})};
+function tgt(el){const c=el.dataset.c,d=el.dataset.d;if(c&&d&&S.db[c]&&S.db[c][d])return{o:S.db[c][d],c,d};const o=S.reg==="producers"?P():CUR();return o?{o,c:S.reg,d:o.id}:null}
+function exportAll(){const o={exported:new Date().toISOString()};COLS.forEach(c=>o[c]=Object.values(S.db[c]).map(clean));return o}
+
+document.addEventListener("click",e=>{
+  const mm=$("#moreMenu");if(!e.target.closest(".more")&&!mm.hidden){mm.hidden=true;$("#bMore").setAttribute("aria-expanded","false")}
+  if(e.target.id==="scrim"){document.body.classList.remove("drawer");return}
+  const t=e.target.closest("button,a[data-goto],[data-tab],[data-open],[data-goto]");if(!t)return;const p=P();
+  if(t.closest("summary")&&t.tagName!=="SUMMARY")e.preventDefault();
+  if(t.id==="bMenu"){document.body.classList.toggle("drawer");return}
+  if(t.id==="bMore"){mm.hidden=!mm.hidden;t.setAttribute("aria-expanded",String(!mm.hidden));return}
+  if(t.closest("#moreMenu")){mm.hidden=true;$("#bMore").setAttribute("aria-expanded","false")}
+  if(t.dataset.m==="expand"||t.dataset.m==="collapse"){const open=t.dataset.m==="expand";document.querySelectorAll("details.grp,details.item[data-key]").forEach(d=>{d.open=open});return}
+  if(t.dataset.m==="backup"){$("#bExport").click();return}
+  if(t.dataset.m==="pdf"){if(S.reg!=="producers"||!p){toast("Open a producer card first");return}exportPDF(p);return}
+  if(t.dataset.lb!==undefined){const T=tgt(t);if(T)lightbox(T,t.dataset.p,+t.dataset.lb);return}
+  if(t.dataset.goto){e.preventDefault();document.body.classList.remove("drawer");goTo(t.dataset.goto);return}
+  if(t.dataset.reg){S.reg=t.dataset.reg;S.stf="";S.q="";$("#q").value="";render();window.scrollTo({top:0});return}
+  if(t.dataset.tab){e.preventDefault();S.tab=t.dataset.tab;location.hash=S.tab;render();window.scrollTo({top:0});return}
+  if(t.dataset.open){S.tab="contacts";location.hash="contacts";render();const d=document.getElementById("ct_"+t.dataset.open);if(d){d.open=true;d.scrollIntoView({block:"center"})}return}
+  if(t.dataset.sel){S.sel[S.reg]=t.dataset.sel;document.body.classList.remove("drawer");render();window.scrollTo({top:0});return}
+  if(t.dataset.stf!==undefined){S.stf=t.dataset.stf;renderSide();return}
+  if(t.dataset.new||t.id==="bNew"){
+    if(S.reg==="producers")newProducer();
+    else if(S.reg==="units")newUnitModal(id=>{S.sel.units=id;render()});
+    else if(S.reg==="places")newPlaceModal(ref=>{S.sel.places=ref.slice(6);render()});
+    else{const l={id:"L"+uid(),from:"",to:"",mclass:"road",km:"",h:"",src:"",updated:Date.now()};S.db.legs[l.id]=l;touch("legs",l.id);render()}
+    return}
+  if(t.id==="bImport"){$("#fImport").click();return}
+  if(t.id==="bCopy"){const data=JSON.stringify(exportAll(),null,1);navigator.clipboard.writeText(data).then(()=>toast("Copied all registers as JSON"),()=>toast("Copy was blocked by the browser"));return}
+  if(t.id==="bExport"&&!DL){const blob=new Blob([JSON.stringify(exportAll(),null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`DENIS_producer_cards_${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();try{localStorage.setItem("denis-card-lastbackup",String(Date.now()))}catch(x){}toast("Backup downloaded");return}
+  if(t.id==="bExport"){if(!DL)return;DL.save({filename:`DENIS_producer_cards_${new Date().toISOString().slice(0,10)}.json`,data:JSON.stringify(exportAll(),null,1),mimeType:"application/json"}).catch(()=>toast("Download was not saved"));return}
+  if(t.dataset.est){const l=S.db.legs[t.dataset.est];const est=l&&estimate(l);if(!est){toast("Both ends need coordinates (set them in the Places register)");return}l.km=est.km;l.h=est.h;l.src="estimated";touch("legs",l.id);rerender();return}
+  if(t.dataset.dell){const id=t.dataset.dell;const n=legUsage(id);confirmBox(n?`This route is used by ${n} producer leg(s). Delete it? Those legs will lose their km and hours.`:"Delete this route?",async()=>{await removeDoc("legs",id);render()});return}
+  if(t.dataset.delu){const id=t.dataset.delu;const n=unitUsage(id).length;confirmBox(n?`This unit is linked to ${n} producer(s). Delete it anyway?`:`Delete this supply unit?`,async()=>{await removeDoc("units",id);pick("units");render()});return}
+  if(t.dataset.delpl){const id=t.dataset.delpl;const u=placeUsage("place:"+id);const n=u.ps.length+u.us.length;confirmBox(n?`This place is used by ${n} record(s). Delete it anyway?`:"Delete this place?",async()=>{await removeDoc("places",id);pick("places");render()});return}
+  if((t.dataset.delp||t.dataset.dupp)&&S.reg!=="producers"){toast("Open a producer card first");return}
+  if(p&&S.reg==="producers"){
+    if(t.dataset.delp){confirmBox(`Delete the card for “${p.general.legalName||"Unnamed producer"}”? This removes it for everyone. Supply units, places and routes stay in their registers.`,async()=>{await removeDoc("producers",p.id);pick("producers");render()});return}
+    if(t.dataset.dupp){const c=norm(JSON.parse(JSON.stringify(clean(p))));c.id=uid();c.general.legalName=(c.general.legalName||"")+" (copy)";c.meta={created:Date.now(),updated:Date.now()};const oldRef="prod:"+p.id;c.logistics.edges.forEach(x=>{if(x.from===oldRef)x.from="prod:"+c.id;if(x.to===oldRef)x.to="prod:"+c.id});S.db.producers[c.id]=c;S.sel.producers=c.id;touch(c.id);render();toast("Duplicated");return}
+    if(t.dataset.add){const path=t.dataset.add;let a=getP(p,path);if(!Array.isArray(a)){a=[];setP(p,path,a)}const it=(NEWITEM[path]||(()=>({})))();if(path.startsWith("custom.")){it.k="";it.v=""}
+      if(t.dataset.side){it.side=t.dataset.side;if(it.side==="up")it.to="prod:"+p.id;else it.from="prod:"+p.id}
+      it._new=true;a.push(it);touch(p.id);render();return}
+    if(t.dataset.del){const path=t.dataset.del;const ks=path.split(".");const idx=+ks.pop();const a=getP(p,ks.join("."));const doIt=()=>{
+        if(ks[0]==="contacts"){const gone=a[idx];p.contacts.forEach(c=>{if(c.reportsTo===gone.id)c.reportsTo=gone.reportsTo||""})}
+        if(ks[0]==="supply"){const gone=a[idx];p.supply.forEach(l=>{if(Array.isArray(l.receivesFrom))l.receivesFrom=l.receivesFrom.filter(x=>x!==gone.unit)})}
+        a.splice(idx,1);touch(p.id);render()};
+      const it=a[idx]||{};const named=it.name||it.legalName||it.type||it.format||it.date||(it.unit&&S.db.units[it.unit]&&S.db.units[it.unit].name)||(it.from&&it.to?"this leg":"");
+      if(named&&!path.startsWith("custom")&&!path.startsWith("qc.lot"))confirmBox(`Delete “${named}”?`,doIt);else doIt();return}
+    if(t.dataset.dup){const ks=t.dataset.dup.split(".");const idx=+ks.pop();const a=getP(p,ks.join("."));const c=JSON.parse(JSON.stringify(a[idx]));c.id=uid();if(c.name)c.name+=" (copy)";c._new=true;a.splice(idx+1,0,c);touch(p.id);render();return}
+  }
+  const path=t.dataset.p,typ=t.dataset.t;if(!path||!typ)return;const T=tgt(t);if(!T)return;const o=T.o;
+  if(typ==="multi"){let a=arr(getP(o,path)).slice();const v=t.dataset.v;a=a.includes(v)?a.filter(x=>x!==v):[...a,v];setP(o,path,a)}
+  else if(typ==="set"){setP(o,path,t.dataset.v)}
+  else if(typ==="star"){setP(o,path,+t.dataset.v)}
+  else if(typ==="mdet"){let a=arr(getP(o,path)).slice();const v=t.dataset.v;const i=a.findIndex(x=>x.type===v);
+    if(i<0){a.push({id:uid(),type:v});setP(o,path,a)}
+    else{const it=a[i];const filled=Object.keys(it).some(k=>!["id","type"].includes(k)&&it[k]!==""&&it[k]!=null&&!(Array.isArray(it[k])&&!it[k].length));
+      const rm=()=>{const b=arr(getP(o,path)).slice();b.splice(b.findIndex(x=>x.type===v),1);setP(o,path,b);touch(T.c,T.d);rerender()};
+      if(filled){confirmBox(`Remove “${v}” and its details?`,rm);return}a.splice(i,1);setP(o,path,a)}}
+  else if(typ==="month"){let a=getP(o,path);a=Array.isArray(a)?a.slice():Array(12).fill(0);const i=+t.dataset.v;a[i]=((a[i]||0)+1)%3;setP(o,path,a)}
+  touch(T.c,T.d);rerender();
+});
+function readVal(el){const typ=el.dataset.t;if(typ==="num")return el.value===""?"":+el.value;if(typ==="tags")return el.value.split(",").map(s=>s.trim()).filter(Boolean);return el.value}
+document.addEventListener("input",e=>{const el=e.target;if(el.id==="q"){S.q=el.value;renderSide();return}const path=el.dataset&&el.dataset.p;if(!path||el.tagName==="SELECT")return;if(el.dataset.t==="tags")return;const T=tgt(el);if(!T)return;setP(T.o,path,readVal(el));if(T.c==="legs"&&(path==="km"||path==="h"))T.o.src="entered";touch(T.c,T.d)});
+document.addEventListener("change",e=>{const el=e.target;const p=P();
+  if(el.dataset.photos){const T=tgt(el);if(T)ingestPhotos(el.files,T,el.dataset.photos);el.value="";return}
+  if(el.id==="fImport"&&el.files[0]&&/\.pdf$|application\/pdf/i.test(el.files[0].name+el.files[0].type)){const f=el.files[0];el.value="";importPDF(f).then(n=>{if(n){S.reg="producers";render();toast(`Imported from PDF (${n} record(s))`)}}).catch(()=>toast("Could not read the data in this PDF"));return}
+  if(el.id==="fImport"){const f=el.files[0];if(!f)return;f.text().then(txt=>{let d;try{d=JSON.parse(txt)}catch(x){toast("That file is not valid JSON");return}let n=0;
+      const addP=x=>{if(!x||typeof x!=="object"||!x.general)return;const q=norm(x);if(!q.id||S.db.producers[q.id])q.id=uid();S.db.producers[q.id]=q;S.sel.producers=q.id;touch(q.id);n++};
+      if(d&&d.format==="denis-producer-card"){n+=importBundle(d)}else if(Array.isArray(d))d.forEach(addP);else if(d&&d.general)addP(d);else if(d&&typeof d==="object"){["units","places","legs"].forEach(c=>arr(d[c]).forEach(x=>{if(x&&x.id&&!S.db[c][x.id]){S.db[c][x.id]=x;touch(c,x.id);n++}}));arr(d.producers).forEach(x=>{if(x&&x.id&&S.db.producers[x.id])return;addP(x)})}
+      render();toast(n?`Imported ${n} record(s)`:"Nothing new found in that file")});el.value="";return}
+  if(el.dataset.photo&&p){const f=el.files[0];if(!f)return;const img=new Image();const url=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const s=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,96,96);setP(p,el.dataset.photo+".photo",c.toDataURL("image/jpeg",.72));URL.revokeObjectURL(url);touch(p.id);render()};img.onerror=()=>toast("That image could not be read");img.src=url;return}
+  const path=el.dataset&&el.dataset.p;if(!path)return;const T=tgt(el);if(!T)return;const o=T.o;
+  if(el.value==="__newplace"){newPlaceModal(ref=>{setP(o,path,ref);touch(T.c,T.d);afterSet(T,path);render()},()=>render());return}
+  if(el.value==="__newunit"){newUnitModal(id=>{setP(o,path,id);touch(T.c,T.d);render()},()=>render());return}
+  setP(o,path,readVal(el));
+  if(path==="general.mapsUrl"||(T.c==="places"&&path==="mapsUrl")){const m=parseMaps(el.value);const tgtObj=T.c==="places"?o:o.general;if(m){tgtObj.lat=m.lat;tgtObj.lng=m.lng;toast(`Coordinates set: ${m.lat}, ${m.lng}`)}else if(SHORTLINK.test(el.value))coordHelp();else if(el.value.trim())toast("No coordinates found in that text")}
+  if(T.c==="legs"&&(path==="km"||path==="h"))o.src="entered";
+  if(T.c==="legs"&&(path==="from"||path==="to"||path==="mclass")&&!(hasNum(o.km)&&o.src==="entered")){const est=estimate(o);if(est){o.km=est.km;o.h=est.h;o.src="estimated"}}
+  touch(T.c,T.d);afterSet(T,path);rerender()});
+function afterSet(T,path){if(T.c==="producers"){const m=path.match(/^logistics\.edges\.(\d+)\.(from|to|mode)$/);if(m)legFor(T.o.logistics.edges[+m[1]],true);
+  if(path==="general.ownUnit"&&T.o.general.ownUnit&&!arr(T.o.supply).some(l=>l.unit===T.o.general.ownUnit))T.o.supply.unshift({id:uid(),unit:T.o.general.ownUnit,relation:"Owned"})}}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.open){e.target.click()}if(e.key==="Escape"){document.body.classList.remove("drawer");$("#moreMenu").hidden=true}});
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.key){if(d.open)delete S.closed[d.dataset.key];else S.closed[d.dataset.key]=1;try{localStorage.setItem("denis-card-ui",JSON.stringify(S.closed))}catch(x){}}},true);
+function setTopH(){const t=$(".top");if(t)document.documentElement.style.setProperty("--topH",t.offsetHeight+"px")}
+window.addEventListener("resize",setTopH);setTopH();
+$("#verInfo").textContent=STANDALONE?`Version ${APP_VERSION} · data stored on this device`:`Version ${APP_VERSION} · shared storage in Claude`;
+if(STANDALONE&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(VIEWS[h]&&h!==S.tab){S.tab=h;S.reg="producers";render()}});
+window.addEventListener("beforeunload",()=>{for(const k in timers)if(pending[k]){const i=k.indexOf("/");flush(k.slice(0,i),k.slice(i+1))}});
+{const h=location.hash.slice(1);if(VIEWS[h])S.tab=h}
+render();initStore();
+</script>
+
+</body>
+</html>
