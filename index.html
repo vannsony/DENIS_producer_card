@@ -362,6 +362,7 @@ tr.pref td{background:color-mix(in srgb,var(--sec) 7%,transparent)}
 <script>
 "use strict";
 /* ---------- reference lists ---------- */
+const esc0=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const L = {
   country:["Morocco","Mauritania","Senegal","Gambia","Guinea-Bissau","Namibia","South Africa","Angola","Portugal","Spain","France","Netherlands","Ireland","United Kingdom","Norway","Iceland","Faroe Islands","Denmark","Russia","Ukraine","Turkey","Croatia","Chile","Peru","Ecuador","Mexico","USA","Canada","Argentina","China","Japan","South Korea","Taiwan","Vietnam","Thailand","Malaysia","Indonesia","Philippines","India","Oman","Pakistan","Sri Lanka","New Zealand","Australia"],
   cert:["MSC Chain of Custody","MSC Fishery certification","ASC","BRCGS Food Safety","IFS Food","FSSC 22000","ISO 22000","ISO 9001","HACCP certificate","Halal","Kosher","MarinTrust","Friend of the Sea","BAP","SMETA / Sedex","amfori BSCI","EU IUU registration"],
@@ -374,7 +375,11 @@ const L = {
   species:["Sardine (Sardina pilchardus)","Round sardinella (Sardinella aurita)","Madeiran sardinella (Sardinella maderensis)","Atlantic mackerel (Scomber scombrus)","Atlantic chub mackerel (Scomber colias)","Chub mackerel (Scomber japonicus)","Indian mackerel (Rastrelliger kanagurta)","Horse mackerel (Trachurus trachurus)","Cunene horse mackerel (Trachurus trecae)","Jack mackerel (Trachurus murphyi)","Round scad (Decapterus spp.)","Sprat (Sprattus sprattus)","Atlantic herring (Clupea harengus)","European anchovy (Engraulis encrasicolus)","Japanese anchovy (Engraulis japonicus)","Pacific sardine (Sardinops sagax)","Bonga shad (Ethmalosa fimbriata)","Pacific saury (Cololabis saira)","Capelin (Mallotus villosus)","Blue whiting (Micromesistius poutassou)"],
   flag:["Morocco","Mauritania","Senegal","Spain","Portugal","France","Netherlands","Ireland","Norway","Russia","China","Belize","Panama","Liberia","Comoros","Vanuatu"]
 };
-for (const k in L) { const d=document.getElementById("dl-"+k); if(d) d.innerHTML=L[k].map(v=>`<option value="${v}">`).join(""); }
+/* full country list (ISO 3166), names from the browser in English; fishing countries stay on top of the list */
+const ISO="AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW XK".split(" ");
+const ALLC=(()=>{let dn=null;try{dn=new Intl.DisplayNames(["en"],{type:"region"})}catch(e){}const names=ISO.map(c=>{try{return dn?dn.of(c):c}catch(e){return c}}).filter(n=>n&&n.length>2);return [...new Set(names)].sort((a,b)=>a.localeCompare(b))})();
+L.country=[...new Set([...L.country,...ALLC])];L.flag=[...new Set([...L.flag,...ALLC])];
+for (const k in L) { const d=document.getElementById("dl-"+k); if(d) d.innerHTML=L[k].map(v=>`<option value="${esc0(v)}">`).join(""); }
 
 const STATUS = {"Prospect":"","Under evaluation":"warn","Approved":"ok","Conditional":"warn","Suspended":"bad","Blacklisted":"bad"};
 const SEC = {overview:"--c-overview",general:"--c-general",fleet:"--c-fleet",logistics:"--c-logistics",contacts:"--c-contacts",processing:"--c-processing",qc:"--c-qc",audits:"--c-audits"};
@@ -1225,7 +1230,7 @@ function coordHelp(){const m=document.createElement("div");m.className="modal";m
 
 /* ---------- PDF export with embedded JSON ---------- */
 const STANDALONE=!(window.claude&&typeof window.claude.use==="function");
-const APP_VERSION="3.0.0";
+const APP_VERSION="3.0.1";
 const LIBS=STANDALONE?{jspdf:"vendor/jspdf.umd.min.js",autotable:"vendor/jspdf.plugin.autotable.min.js",pdflib:"vendor/pdf-lib.min.js"}:{jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",autotable:"https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js",pdflib:"https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"};
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[data-src="${src}"]`)){res();return}const s=document.createElement("script");s.src=src;s.dataset.src=src;s.onload=res;s.onerror=()=>rej(new Error("Could not load the PDF library"));document.head.appendChild(s)})}
 const LIGHT={"--bg":"#F3F5F9","--surface":"#FFFFFF","--surface2":"#F7F9FC","--ink":"#152033","--muted":"#5D6B82","--line":"#DCE2EC","--accent":"#2567CF","--c-general":"#2567CF","--c-fleet":"#0B8A8F","--c-contacts":"#7A4FD0","--c-processing":"#D46A12","--c-qc":"#2E8B57","--c-audits":"#C2364A","--c-overview":"#152033","--c-logistics":"#B8407C","--ok":"#1F8A4C","--warn":"#B7790B","--bad":"#C62E3A","--na":"#7C879A","--na-bg":"#ECEFF4","--ok-bg":"#E3F4EA","--warn-bg":"#FCF1D9","--bad-bg":"#FBE4E6"};
